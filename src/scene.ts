@@ -108,6 +108,7 @@ export function paint(ctx: CanvasRenderingContext2D, items: Scene) {
       ctx.fillText(item.text!, x, y)
     } else {
       const line = path(item)
+      ctx.globalAlpha = item.kind === 'marker' ? 0.38 : 1
       if (outline) {
         ctx.strokeStyle = '#777773'
         ctx.lineWidth = item.width + outline
@@ -115,7 +116,6 @@ export function paint(ctx: CanvasRenderingContext2D, items: Scene) {
       }
       ctx.lineWidth = item.width
       ctx.strokeStyle = item.color
-      ctx.globalAlpha = item.kind === 'marker' ? 0.38 : 1
       ctx.stroke(line)
       ctx.globalAlpha = 1
     }
