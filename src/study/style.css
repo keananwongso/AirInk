@@ -1,16 +1,4 @@
-@font-face {
-  font-family: 'Source Serif';
-  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-standard-normal.woff2') format('woff2');
-  font-weight: 200 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'DM Sans';
-  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
-  font-weight: 100 1000;
-  font-display: swap;
-}
-:root { --ink: #191917; --muted: #686863; --line: #e7e7e3; --serif: 'Source Serif', Georgia, serif; font: 16px 'DM Sans', Arial, sans-serif; color: var(--ink); }
+@import '../brand.css';
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body, p, h1, h2 { margin: 0 }
@@ -23,7 +11,6 @@ button:disabled { opacity: .4; cursor: default }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #3061ff; outline-offset: 4px }
 button:active:not(:disabled) { transform: scale(.97) }
 header { display: flex; align-items: center; justify-content: space-between; height: 88px; padding: 0 clamp(22px, 4.3vw, 84px); font-size: 14px; font-weight: 520 }
-.wordmark { display: inline-flex; gap: 10px; align-items: center; text-transform: uppercase; letter-spacing: .19em; font-weight: 720; font-size: 15px }
 nav, .actions { display: flex; gap: 30px; align-items: center }
 nav > *, #exit, #live button, #back { padding: 12px 0 }
 nav span { font-size: 17px; margin-left: 2px }
@@ -107,7 +94,7 @@ dialog .primary { margin-top: 8px }
 @media (max-width: 630px) {
   header { height: 72px; font-size: 13px }
   .wordmark { font-size: 13px; gap: 6px }
-  .wordmark svg { width: 28px }
+  .wordmark img { width: 28px }
   nav { gap: clamp(10px, 3.4vw, 18px) }
   .page { min-height: calc(100svh - 72px); padding: 20px 0 44px }
   #intro h1 { font-size: clamp(44px, 13.5vw, 66px) }

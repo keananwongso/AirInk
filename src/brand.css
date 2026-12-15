@@ -1,0 +1,34 @@
+@import '@fontsource-variable/dm-sans/index.css';
+
+@font-face {
+  font-family: 'Source Serif';
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-standard-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #191917;
+  --muted: #686863;
+  --line: #e7e7e3;
+  --accent: #2e56ed;
+  --sans: 'DM Sans Variable', Arial, sans-serif;
+  --serif: 'Source Serif', Georgia, serif;
+  color: var(--ink);
+  background: white;
+  font: 16px var(--sans);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+  font-weight: 720;
+  text-decoration: none;
+}
+.wordmark img { width: 35px; height: auto }
+.wordmark:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
