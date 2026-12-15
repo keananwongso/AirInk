@@ -37,11 +37,11 @@ function moon(start: Point) {
 const prompts = {
   open: [
     '<strong>Make an L.</strong>',
-    'Point your index finger up and your thumb out to the side. Hold for a moment.',
+    'Index up, thumb out. Hold still. <strong>Only dots appear during setup.</strong>',
   ],
   touch: [
     '<strong>Touch</strong> the tips.',
-    'Bring your thumb to your index finger. Hold the pinch.',
+    'Hold thumb and index together. <strong>No line will appear during setup.</strong>',
   ],
   release: ['<strong>Release</strong> the pinch.', 'Open your fingers again to lift the pen.'],
   retry: [
@@ -54,11 +54,17 @@ const prompts = {
   ],
   point: [
     '<strong>Point</strong> to the <mark>star</mark>.',
-    'Move the dot to the star. <strong>Stop there.</strong>',
+    'Stop the dot on the star. No line should appear.',
   ],
-  line: ['<strong>Draw a line</strong> to the <mark>star</mark>.', 'Make one straight stroke.'],
+  line: [
+    '<strong>Draw a line</strong> to the <mark>star</mark>.',
+    'You should see a line as you move.',
+  ],
   digits: ['<strong>Write</strong> <mark>12</mark> in the air.', 'Lift between the two digits.'],
-  sum: ['<strong>Point</strong> to the <mark>+</mark>.', 'Move the dot onto the plus sign.'],
+  sum: [
+    '<strong>Point</strong> to the <mark>+</mark>.',
+    'Move the dot to the + without drawing a line.',
+  ],
   circle: [
     '<strong>Circle</strong> the <mark>6</mark>.',
     'Trace <strong>one loop</strong> around the highlighted number.',
@@ -294,7 +300,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
           ? 'Open your fingers to resume.'
           : pinch
             ? 'Drawing'
-            : 'Pointing',
+            : 'Pointing · No ink',
     )
     progress.value = elapsed / duration
     el('count').textContent = Math.ceil((duration - elapsed) / 1000) + ' sec'
