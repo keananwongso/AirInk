@@ -203,6 +203,7 @@ test('the equation advances from pointing at plus to circling six only after rea
   assert.equal(a.circling, false)
   assert.equal(warning(a.trial), 'Missed the plus sign')
   sample(a, 1050, { x: 410, y: 240 })
+  assert.equal(warning(a.trial), 'Missed the 6')
   sample(a, 1100, { x: 775, y: 250 })
   assert.equal(a.circling, true)
   assert.equal(warning(a.trial), '')

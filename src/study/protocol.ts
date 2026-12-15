@@ -12,6 +12,7 @@ export const prompts = {
   sum: ['Point to the plus sign.', 'Move the blue dot onto the highlighted +.'],
 }
 export const plus = { x: 415, y: 250 }
+export const six = { x: 775, y: 250 }
 export const onPlus = (point: Point) => distance(point, plus) <= 75
 export type Cue = keyof typeof prompts
 export type Route = 'across' | 'diagonal' | 'free'
@@ -54,7 +55,11 @@ export function warning(trial: Trial) {
   const { end } = targets(trial)
   if (end && !frames.some((f) => distance(f, end) <= 120)) return 'Missed the star'
   if (!end && !frames.some((f) => distance(f, frames[0]) >= 45)) return 'Very little movement'
-  if (cue === 'sum' && !frames.some(onPlus)) return 'Missed the plus sign'
+  if (cue === 'sum') {
+    const first = frames.findIndex(onPlus)
+    if (first === -1) return 'Missed the plus sign'
+    if (!frames.some((f, i) => i > first && distance(f, six) <= 180)) return 'Missed the 6'
+  }
   if (keys && cue !== 'point' && !keys.length) return 'No Space press'
   if (keys && cue === 'point' && keys.length) return 'Space while pointing'
   if (frames.filter((f) => f.gap).length > 4) return 'Tracking interrupted'

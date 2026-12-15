@@ -6,6 +6,7 @@ import {
   plane,
   plus,
   prompts,
+  six,
   strength,
   targets,
   tasks,
@@ -48,9 +49,9 @@ function gesture(attempt: Attempt) {
     symbols.innerHTML = `<path transform="translate(${end.x} ${end.y})" d="M0 -55 L15 -17 L54 -16 L23 10 L33 50 L0 28 L-33 50 L-23 10 L-54 -16 L-15 -17 Z" fill="#ff4936"/>`
   } else if (trial.cue === 'sum') {
     symbols.innerHTML = `<g font-family="Source Serif, serif" font-size="100" text-anchor="middle" fill="#191917">
-      <circle cx="${circling ? 775 : plus.x}" cy="${plus.y}" r="74" fill="#ffe590"/>
+      <circle cx="${circling ? six.x : plus.x}" cy="${plus.y}" r="74" fill="#ffe590"/>
       <text x="257" y="282">2</text><text x="${plus.x}" y="282">+</text>
-      <text x="535" y="282">3</text><text x="655" y="282">=</text><text x="775" y="282">6</text>
+      <text x="535" y="282">3</text><text x="655" y="282">=</text><text x="${six.x}" y="282">6</text>
     </g>`
   }
 }
