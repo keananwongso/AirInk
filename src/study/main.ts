@@ -24,7 +24,9 @@ function show(id: string) {
 
 // A dialog restores its opener on close. Preserve keyboard focus, but avoid
 // turning a pointer click into a keyboard outline when Escape closes the modal.
-for (const button of document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')) {
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+  'button[aria-haspopup="dialog"]',
+)) {
   button.addEventListener('click', (event) => {
     if (event.detail > 0) button.blur()
   })

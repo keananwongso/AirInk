@@ -43,7 +43,7 @@ h1:focus { outline: none }
 .narrow { max-width: 605px }
 .narrow .lede { max-width: 485px; font-size: 18px }
 strong { font-weight: 700; color: var(--ink) }
-.blue { color: #007cad }
+.blue { color: #007cad; white-space: nowrap }
 mark {
   color: inherit;
   background: linear-gradient(transparent 52%, var(--highlight, #ffe590) 52% 93%, transparent 93%);
@@ -53,12 +53,12 @@ mark {
 #prompt[data-action="digits"] { --highlight: #bfd1ff }
 #prompt strong { font-weight: 640 }
 #prompt mark { font-weight: 580 }
-.steps { max-width: 470px; margin-top: 28px; text-align: left }
-.steps p { display: flex; align-items: baseline; padding: 17px 0; gap: 22px; line-height: 1.5; border-top: 1px solid var(--line) }
-.steps b { font-size: 13px; font-weight: 600; letter-spacing: .05em }
-.steps p:nth-child(1) b { color: #c43327 }
-.steps p:nth-child(2) b { color: #906700 }
-.steps p:nth-child(3) b { color: #234fe5 }
+#setup .lede { text-wrap: balance }
+.steps { width: min(100%, 445px); margin: 27px 0 0; padding: 0; text-align: left; list-style: none }
+.steps li { display: flex; align-items: center; gap: 20px; padding: 17px 0; border-top: 1px solid var(--line) }
+.steps svg { width: 44px; flex: none }
+.steps strong { display: block; font-size: 17px; letter-spacing: -.02em }
+.steps p { margin-top: 3px; font-size: 15px; line-height: 1.4; color: #51514e; text-wrap: pretty }
 .actions { margin-top: 26px; justify-content: center; flex-wrap: wrap; gap: 14px 24px }
 #live { width: min(100% - 36px, 840px); padding: 12px 0 34px; justify-content: flex-start }
 .status { display: flex; align-items: center; gap: 16px; width: min(100%, 480px); margin: 8px 0 30px; font-variant-numeric: tabular-nums }
@@ -113,6 +113,10 @@ dialog .primary { margin-top: 8px }
   .intro-actions { gap: 18px }
   #start { min-width: 120px }
   #watch { font-size: 14px; gap: 6px }
+  #setup .lede { font-size: 16px }
+  .steps li { gap: 14px; padding: 15px 0 }
+  .steps svg { width: 38px }
+  .steps p { font-size: 14px }
   #film h2 { padding: 16px 18px 0; font-size: 25px }
   #film form { top: 9px; right: 9px }
   #film-start { font-size: 14px; gap: 7px; padding: 8px 13px }

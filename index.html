@@ -106,33 +106,63 @@
       <section id="setup" class="page narrow" hidden>
         <p class="eyebrow">Before you start</p>
         <h1>Just your fingertip.</h1>
-        <p class="lede">
-          Rest your elbow. Raise <strong>one index finger</strong> to move the
-          <strong class="blue">blue dot</strong>.
-        </p>
-        <div class="steps">
-          <p>
-            <b>01</b
-            ><span
-              ><strong>Hold on the <mark>moon</mark>.</strong> Keep the dot there until the ring
-              fills.</span
-            >
-          </p>
-          <p>
-            <b>02</b
-            ><span
-              ><strong>Point or draw.</strong> Follow the new prompt. No pinching or keys
-              needed.</span
-            >
-          </p>
-          <p>
-            <b>03</b
-            ><span
-              ><strong>Review your paths.</strong> Pick what to share for training, or discard
-              everything.</span
-            >
-          </p>
-        </div>
+        <p class="lede">Move the <strong class="blue">blue dot</strong> with your index finger.</p>
+        <ol class="steps">
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="21" fill="#fff5d1" />
+              <path d="M30 9A16 16 0 1 0 40 28A15 15 0 0 1 30 9Z" fill="#ffbf00" />
+              <circle cx="25" cy="24" r="6" fill="#009fdd" stroke="white" stroke-width="2.5" />
+            </svg>
+            <div>
+              <strong>Start on the moon</strong>
+              <p>Hold the dot there until the ring fills.</p>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path
+                d="M30 4 35 15 47 16 38 24 41 36 30 29 19 36 22 24 13 16 25 15Z"
+                fill="#ff4936"
+              />
+              <path
+                d="M3 40Q22 20 17 32T31 20"
+                stroke="currentColor"
+                stroke-width="3.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div>
+              <strong>Point or draw</strong>
+              <p>Follow each prompt. No pinching or keys needed.</p>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect
+                x="7"
+                y="6"
+                width="34"
+                height="36"
+                rx="8"
+                fill="#3061ff"
+                transform="rotate(-8 24 24)"
+              />
+              <path
+                d="m15 25 7 6 11-15"
+                stroke="white"
+                stroke-width="4"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </svg>
+            <div>
+              <strong>Review your paths</strong>
+              <p>Choose what to share for training or discard it all.</p>
+            </div>
+          </li>
+        </ol>
         <div class="actions">
           <button id="enable" class="primary">Allow camera <span aria-hidden="true">→</span></button
           ><button id="back">Go back</button>
@@ -191,7 +221,9 @@
           ></label>
           <p class="note">
             No video or sound. You’ll get a private deletion link.
-            <button class="inline" id="details" aria-haspopup="dialog" aria-controls="info-dialog">Data details</button>
+            <button class="inline" id="details" aria-haspopup="dialog" aria-controls="info-dialog">
+              Data details
+            </button>
           </p>
           <div class="actions">
             <button id="send" class="primary" disabled>Share selected</button
@@ -232,12 +264,13 @@
         src="/airink.mp4"
       ></video>
       <p id="film-text" hidden>
-        Airink aims to let you write over screenshots and sketch in the air with small finger movements.
-        If you opt in, we’ll use hand motion and timing to train Airink to tell pointing from drawing.
-        Your camera video stays on your device.
+        Airink aims to let you write over screenshots and sketch in the air with small finger
+        movements. If you opt in, we’ll use hand motion and timing to train Airink to tell pointing
+        from drawing. Your camera video stays on your device.
       </p>
       <p id="film-error" role="status" hidden>
-        Couldn’t play the film. <a class="inline" href="/airink.mp4" download>Download the video</a>.
+        Couldn’t play the film.
+        <a class="inline" href="/airink.mp4" download>Download the video</a>.
       </p>
       <button id="film-start" class="primary">Begin study <span aria-hidden="true">→</span></button>
     </dialog>
