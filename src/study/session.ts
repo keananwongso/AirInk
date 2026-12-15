@@ -1,3 +1,4 @@
+import { starPrompt } from './star.ts'
 import { PinchSetup } from './pinch-setup.ts'
 import { startCamera, type Landmark } from '../camera.ts'
 import { HandMotion, measure, cameraPoint, defaults, type Sample, type Point } from '../motion.ts'
@@ -48,17 +49,28 @@ const prompts = {
     '<strong>Try again.</strong>',
     'We couldn’t separate the poses. Retry or skip to use default settings.',
   ],
-  moon: [
-    '<strong>Hold</strong> on the <mark>moon</mark>.',
-    'Hold the blue dot here until the ring fills.',
-  ],
+  moon: ['Start on the <mark>moon</mark>.', 'Keep the dot still until the ring fills.'],
   point: [
-    '<strong>Point</strong> to the <mark>star</mark>.',
-    'Stop the dot on the star. No line should appear.',
+    '<strong>Keep fingers apart.</strong>',
+    'Move the dot to the <mark>star</mark> and stop. No line should appear.',
   ],
   line: [
-    '<strong>Draw a line</strong> to the <mark>star</mark>.',
-    'You should see a line as you move.',
+    '<strong>Pinch and hold.</strong>',
+    'Draw a line to the <mark>star</mark>. <strong>Release at the star.</strong>',
+  ],
+  reopen: [
+    '<strong>Open your fingers.</strong>',
+    'Separate your thumb and index finger to resume.',
+  ],
+  releaseStar: [
+    '<strong>Release now.</strong>',
+    'Separate your thumb and index finger to lift the pen.',
+  ],
+  stayOpen: ['<strong>Keep fingers apart.</strong>', 'Stay on the star until the timer ends.'],
+  lifted: ['<strong>Pen lifted.</strong>', 'Keep your fingers apart until the timer ends.'],
+  missed: [
+    '<strong>No line appeared.</strong>',
+    'Tap Restart task to try again. Pinch before moving.',
   ],
   digits: ['<strong>Write</strong> <mark>12</mark> in the air.', 'Lift between the two digits.'],
   sum: [
@@ -75,8 +87,24 @@ function instruct(action: keyof typeof prompts, bonus = false) {
   el('prompt').dataset.action = action
   el('prompt').innerHTML = title
   el('hint').innerHTML = hint
-  if (['open', 'touch', 'release', 'retry'].includes(action)) return
-  const pointing = ['moon', 'point', 'sum'].includes(action)
+  if (['point', 'line', 'releaseStar', 'stayOpen', 'lifted', 'missed'].includes(action)) {
+    if (bonus) {
+      const titles: Partial<Record<typeof action, string>> = {
+        point: 'Keep Space up.',
+        line: 'Hold Space.',
+        releaseStar: 'Release Space now.',
+        stayOpen: 'Keep Space up.',
+      }
+      if (titles[action]) el('prompt').innerHTML = '<strong>' + titles[action] + '</strong>'
+      if (action === 'releaseStar' || action === 'lifted')
+        el('hint').textContent = 'Leave Space up until the timer ends.'
+      if (action === 'missed')
+        el('hint').textContent = 'Tap Restart task to try again. Hold Space before moving.'
+    }
+    return
+  }
+  if (['open', 'touch', 'release', 'retry', 'reopen'].includes(action)) return
+  const pointing = ['moon', 'sum'].includes(action)
   const key = document.createElement('strong')
   key.textContent = bonus
     ? pointing
@@ -291,17 +319,18 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
       status('Tracking was interrupted. Start this task again.')
       return
     }
+    const arrival = starPrompt(trial)
+    const action = !bonus && pinch === null ? 'reopen' : (arrival ?? trial.cue)
+    if (trial.route !== 'free' && el('prompt').dataset.action !== action) instruct(action, bonus)
     const keyStatus = trial.keys?.at(-1)?.[1] ? 'Space held' : 'Space released'
     ink.setAttribute('d', inkPath(trial))
-    status(
-      bonus
-        ? keyStatus
-        : pinch === null
-          ? 'Open your fingers to resume.'
-          : pinch
-            ? 'Drawing'
-            : 'Pointing · No ink',
-    )
+    if (bonus) status(keyStatus)
+    else if (pinch === null) status('Open your fingers to resume.')
+    else if (pinch) status('Drawing')
+    else if (arrival === 'lifted' || arrival === 'missed') status('Pen up')
+    else if (trial.cue === 'point' || (trial.cue === 'sum' && !attempt.circling))
+      status('Pointing · No ink')
+    else status('Ready to draw')
     progress.value = elapsed / duration
     el('count').textContent = Math.ceil((duration - elapsed) / 1000) + ' sec'
     if (attempt.complete) done()

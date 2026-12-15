@@ -49,7 +49,7 @@ mark {
   background: linear-gradient(transparent 52%, var(--highlight, #ffe590) 52% 93%, transparent 93%);
   padding: 0 .06em;
 }
-#prompt[data-action="point"], #prompt[data-action="line"] { --highlight: #ffb9b2 }
+#hint mark { --highlight: #ffb9b2 }
 #prompt[data-action="digits"] { --highlight: #bfd1ff }
 #prompt strong { font-weight: 640 }
 #prompt mark { font-weight: 580 }
