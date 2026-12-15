@@ -71,11 +71,8 @@ const player = el<HTMLVideoElement>('player')
 const sound = el('sound')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const playFilm = () => player.play().catch(() => {}) // Native controls remain available.
-el('watch').onclick = () => {
-  el('film-title').focus({ preventScroll: true })
-  film.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' })
-  void playFilm()
-}
+// The #film link handles both focus and scrolling in one native navigation.
+el('watch').onclick = () => void playFilm()
 sound.onclick = () => {
   const enable = player.muted || player.volume === 0
   player.muted = !enable
