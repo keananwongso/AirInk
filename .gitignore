@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.vercel/
+.DS_Store
+.env*
+.dev.vars*
+wrangler.jsonc
+public/hand_landmarker.task
+airink-auto-*.json
+airink-motion-*.json
+airink-calibration*.json

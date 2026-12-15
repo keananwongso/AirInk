@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "your-worker-name",
+  "account_id": "your-cloudflare-account-id",
+  "compatibility_date": "2026-12-14",
+  "assets": { "directory": "./dist" }
+}
