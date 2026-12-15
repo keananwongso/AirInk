@@ -1,3 +1,4 @@
+import { gestureDemo } from './demo.ts'
 import { animateInk } from './art.ts'
 import { runSession } from './session.ts'
 import { inkPath, warning, type Trial } from './protocol.ts'
@@ -12,7 +13,9 @@ let results: Trial[] = []
 const selected = new Set<Trial>()
 let receipt = ''
 
+const demo = gestureDemo()
 function show(id: string) {
+  demo(id === 'setup')
   for (const page of document.querySelectorAll<HTMLElement>('.page')) page.hidden = page.id !== id
   document.querySelector('nav')!.hidden = id === 'live'
   el('exit').hidden = id !== 'live'
@@ -47,7 +50,7 @@ function info(title: string, text: [string, string][]) {
 }
 el('how').onclick = () =>
   info('How it works', [
-    ['Raise one finger.', 'A blue dot follows your fingertip.'],
+    ['Watch the demo.', 'Choose Begin to try each step before turning on the camera.'],
     ['Hold the dot on the moon.', 'When it disappears, follow the new instruction.'],
     ['Open to point.', 'Pinch to draw and release to lift. The Space round is optional.'],
     ['Choose what to share.', 'You can discard everything.'],

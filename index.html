@@ -106,68 +106,46 @@
       <section id="setup" class="page narrow" hidden>
         <p class="eyebrow">Before you start</p>
         <h1>Point and pinch.</h1>
-        <p class="lede">Move the <strong class="blue">blue dot</strong> with your index finger.</p>
-        <ol class="steps">
-          <li>
-            <svg viewBox="0 0 48 48" aria-hidden="true">
-              <circle cx="24" cy="24" r="21" fill="#fff5d1" />
-              <path d="M30 9A16 16 0 1 0 40 28A15 15 0 0 1 30 9Z" fill="#ffbf00" />
-              <circle cx="25" cy="24" r="6" fill="#009fdd" stroke="white" stroke-width="2.5" />
-            </svg>
-            <div>
-              <strong>Start on the moon</strong>
-              <p>Keep thumb and index apart until the ring fills.</p>
-            </div>
-          </li>
-          <li>
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path
-                d="M30 4 35 15 47 16 38 24 41 36 30 29 19 36 22 24 13 16 25 15Z"
-                fill="#ff4936"
-              />
-              <path
-                d="M3 40Q22 20 17 32T31 20"
-                stroke="currentColor"
-                stroke-width="3.5"
-                stroke-linecap="round"
-              />
-            </svg>
-            <div>
-              <strong>Point or draw</strong>
-              <p>Open to point. Pinch to draw. Release to lift.</p>
-            </div>
-          </li>
-          <li>
-            <svg viewBox="0 0 48 48" aria-hidden="true">
-              <rect
-                x="7"
-                y="6"
-                width="34"
-                height="36"
-                rx="8"
-                fill="#3061ff"
-                transform="rotate(-8 24 24)"
-              />
-              <path
-                d="m15 25 7 6 11-15"
-                stroke="white"
-                stroke-width="4"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                fill="none"
-              />
-            </svg>
-            <div>
-              <strong>Review your paths</strong>
-              <p>Choose what to share for training or discard it all.</p>
-            </div>
-          </li>
-        </ol>
+        <div id="demo" data-pose="open">
+          <svg viewBox="0 0 420 178" aria-hidden="true">
+            <defs>
+              <g id="hand" stroke="#191917" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="white">
+                <g class="apart">
+                  <path d="M76 157 Q76 142 60 129 L16 88 C4 74 20 62 34 73 L61 91 Q73 99 73 82 V24 C73 6 96 6 96 24 V68 L161 89 Q170 120 146 143 V157"/>
+                  <g fill="#3061ff" stroke="white" stroke-width="2">
+                    <circle cx="84.5" cy="24" r="8"/><circle cx="23" cy="82" r="8"/>
+                  </g>
+                  <path d="M29 59 Q36 33 62 26" stroke="#3061ff" stroke-dasharray="3 7" fill="none"/>
+                </g>
+                <g class="together">
+                  <path d="M76 157 Q76 142 60 129 Q28 102 28 61 Q27 46 39 44 Q50 42 51 58 Q54 81 66 85 Q83 83 79 56 Q76 39 55 54 Q44 62 37 52 Q30 44 41 34 Q79 4 100 51 L161 89 Q170 120 146 143 V157"/>
+                  <circle cx="40" cy="49" r="16" stroke="none" fill="#ffce18"/>
+                  <circle cx="40" cy="49" r="8" fill="#3061ff" stroke="white" stroke-width="2"/>
+                </g>
+                <path d="M96 89 V65 C96 48 120 48 120 65 V89 C120 105 96 105 96 89Z"/>
+                <path d="M120 91 V71 C120 55 143 55 143 73 V91 C143 108 120 108 120 91Z"/>
+                <path d="M143 95 V84 C143 70 164 70 164 85 V95 C164 111 143 111 143 95Z"/>
+                <path d="M73 98 Q93 104 94 124" fill="none"/>
+              </g>
+            </defs>
+            <use href="#hand" x="13" y="5"/>
+            <path d="M199 28 V150" stroke="#deded8"/>
+            <path class="demo-ink" d="M252 89 H336" stroke="#191917" stroke-width="8" stroke-linecap="round" pathLength="1"/>
+            <circle class="demo-dot" cx="227" cy="89" r="10" fill="#009fdd" stroke="white" stroke-width="3"/>
+          </svg>
+          <div id="poses" role="group" aria-label="Try each step of the demo">
+            <button data-pose="open" aria-pressed="true">1. Open</button>
+            <button data-pose="touch" aria-pressed="false">2. Pinch</button>
+            <button data-pose="release" aria-pressed="false">3. Release</button>
+          </div>
+          <p id="demo-hint" class="lede" aria-live="polite"></p>
+          <button id="replay-demo" class="inline">Replay demo ↻</button>
+        </div>
         <div class="actions">
           <button id="enable" class="primary">Allow camera <span aria-hidden="true">→</span></button
           ><button id="back">Go back</button>
         </div>
-        <p class="note">Video stays on your device. Your microphone stays off.</p>
+        <p class="note">Choose which paths to share or discard them all.<br />Video stays on your device. Your microphone stays off.</p>
       </section>
       <section id="live" class="page" hidden>
         <div class="status">
@@ -201,7 +179,14 @@
               <circle r="13" stroke="white" stroke-width="4" fill="#009fdd" />
             </g>
           </svg>
-          <video id="camera-preview" muted playsinline aria-label="Local camera preview"></video>
+          <div id="pose-guide" aria-hidden="true">
+            <svg viewBox="0 0 178 168"><use href="#hand"/></svg>
+            <strong id="pose-label">Open</strong>
+          </div>
+          <div id="mirror">
+            <video id="camera-preview" muted playsinline aria-label="Local camera preview"></video>
+            <div id="tips" hidden><span></span><span></span></div>
+          </div>
         </div>
         <p id="signal" role="status"></p>
         <div class="actions">

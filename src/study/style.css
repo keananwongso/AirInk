@@ -54,11 +54,6 @@ mark {
 #prompt strong { font-weight: 640 }
 #prompt mark { font-weight: 580 }
 #setup .lede { text-wrap: balance }
-.steps { width: min(100%, 445px); margin: 27px 0 0; padding: 0; text-align: left; list-style: none }
-.steps li { display: flex; align-items: center; gap: 20px; padding: 17px 0; border-top: 1px solid var(--line) }
-.steps svg { width: 44px; flex: none }
-.steps strong { display: block; font-size: 17px; letter-spacing: -.02em }
-.steps p { margin-top: 3px; font-size: 15px; line-height: 1.4; color: #51514e; text-wrap: pretty }
 .actions { margin-top: 26px; justify-content: center; flex-wrap: wrap; gap: 14px 24px }
 #live { width: min(100% - 36px, 840px); padding: 12px 0 34px; justify-content: flex-start }
 .status { display: flex; align-items: center; gap: 16px; width: min(100%, 480px); margin: 8px 0 30px; font-variant-numeric: tabular-nums }
@@ -70,8 +65,40 @@ progress::-moz-progress-bar { background: var(--ink) }
 #hint { margin-top: 12px; min-height: 2.85em; line-height: 1.45; color: #50504b; font-size: 17px; text-wrap: balance; max-width: 580px; margin-inline: auto }
 .plane { position: relative; width: min(100%, 99svh); margin: 16px auto; background: #f8f8f6; border-radius: 24px }
 .plane svg { position: relative; z-index: 1; width: 100%; display: block; overflow: visible }
-#camera-preview { max-height: 26%; object-fit: cover; position: absolute; width: 18%; bottom: 4%; right: 2%; border-radius: 10px; transform: scaleX(-1); background: #eaeae7 }
-#camera-preview.setup { width: 70%; max-height: 90%; inset: 0; margin: auto; object-fit: contain; background: transparent }
+#demo { width: min(100%, 440px); margin-top: 20px }
+#demo svg { display: block; width: 100%; background: #f8f8f6; border-radius: 20px }
+.apart { display: var(--apart, inline) }
+.together { display: var(--together, none) }
+[data-pose="touch"] { --apart: none; --together: inline }
+#poses { display: flex; padding: 4px; border-radius: 30px; background: #f4f4f1; margin-top: 12px }
+#poses button { flex: 1; border-radius: 30px; font-size: 14px; padding-block: 11px; font-weight: 600 }
+#poses button[aria-pressed="true"] { color: white; background: var(--ink) }
+#demo-hint { min-height: 4.4em; margin: 16px auto 4px; line-height: 1.45 }
+#replay-demo { padding: 6px; font-size: 14px }
+.demo-dot { transform: translateX(25px) }
+.demo-ink { stroke-dasharray: 1; stroke-dashoffset: 1 }
+#demo[data-pose="touch"] .demo-ink, #demo[data-pose="release"] .demo-ink { stroke-dashoffset: 0 }
+#demo[data-pose="touch"] .demo-dot { transform: translateX(109px) }
+#demo[data-pose="release"] .demo-dot { transform: translate(153px,-45px) }
+@media (prefers-reduced-motion: no-preference) {
+  #demo[data-pose="open"] .demo-dot { animation: point 1.4s ease both }
+  #demo[data-pose="touch"] .demo-ink { animation: draw 1.5s .25s ease both }
+  #demo[data-pose="touch"] .demo-dot { animation: drag 1.5s .25s ease both }
+  #demo[data-pose="release"] .demo-dot { animation: lift 1.2s .25s ease both }
+  @keyframes point { from { transform: translate(0,45px) } }
+  @keyframes draw { from { stroke-dashoffset: 1 } }
+  @keyframes drag { from { transform: translateX(25px) } }
+  @keyframes lift { from { transform: translateX(109px) } }
+}
+#mirror { position: absolute; width: 18%; bottom: 4%; right: 2%; border-radius: 10px; overflow: hidden }
+#camera-preview { display: block; width: 100%; max-height: 12svh; object-fit: cover; transform: scaleX(-1) }
+#mirror.setup { width: min(56%, 45% * var(--aspect, 1.7778)); top: 50%; left: 70%; bottom: auto; transform: translate(-50%, -50%); background: #eaeae7 }
+#mirror.setup video { max-height: none; aspect-ratio: var(--aspect, 1.7778); object-fit: contain }
+#tips span { position: absolute; background: #3061ff; width: clamp(10px, 2vw, 18px); aspect-ratio: 1; border: 2px solid white; border-radius: 50%; transform: translate(-50%,-50%) }
+#pose-guide { display: none }
+.plane:has(.setup) #pose-guide { display: grid; justify-items: center; gap: 5px; position: absolute; inset: 0 auto 0 0; width: 42%; align-content: center }
+#pose-guide svg { width: 72% }
+#pose-guide strong { font-size: clamp(13px, 2vw, 20px) }
 #signal { line-height: 1.5; min-height: 1.5em; font-weight: 560; text-wrap: balance }
 #live .actions { margin-top: 7px; font-size: 14px; color: var(--muted) }
 #review { max-width: 790px; padding-top: 12px }
@@ -115,9 +142,6 @@ dialog .primary { margin-top: 8px }
   #start { min-width: 120px }
   #watch { font-size: 14px; gap: 6px }
   #setup .lede { font-size: 16px }
-  .steps li { gap: 14px; padding: 15px 0 }
-  .steps svg { width: 38px }
-  .steps p { font-size: 14px }
   #film h2 { padding: 16px 18px 0; font-size: 25px }
   #film form { top: 9px; right: 9px }
   #film-start { font-size: 14px; gap: 7px; padding: 8px 13px }

@@ -1,14 +1,6 @@
+import { PinchSetup } from './pinch-setup.ts'
 import { startCamera, type Landmark } from '../camera.ts'
-import {
-  HandMotion,
-  measure,
-  cameraPoint,
-  calibrate,
-  defaults,
-  quantile,
-  type Sample,
-  type Point,
-} from '../motion.ts'
+import { HandMotion, measure, cameraPoint, defaults, type Sample, type Point } from '../motion.ts'
 import {
   Attempt,
   inkPath,
@@ -44,8 +36,8 @@ function moon(start: Point) {
 // Only fixed study copy goes into the prompt markup.
 const prompts = {
   open: [
-    '<strong>Open</strong> thumb and index.',
-    'Hold them apart and steady so the camera can see both tips.',
+    '<strong>Make an L.</strong>',
+    'Point your index finger up and your thumb out to the side. Hold for a moment.',
   ],
   touch: [
     '<strong>Touch</strong> the tips.',
@@ -115,23 +107,30 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   let index = bonus ? 0 : -1
   let attempt: Attempt | undefined
   let profile = defaults
-  let phase: 'open' | 'touch' | 'release' | 'retry' = 'open'
-  const open: Sample[] = []
-  const closed: Sample[] = []
-  let released = 0
+  let setup = new PinchSetup()
+  const tips = el('tips')
+  const markers = tips.querySelectorAll('span')
   let watchdog = 0
   let next = 0
   let active = true
   let ready = false
   const events = new AbortController()
   let since = 0
+  video.addEventListener(
+    'resize',
+    () => {
+      if (video.videoHeight)
+        el('mirror').style.setProperty('--aspect', String(video.videoWidth / video.videoHeight))
+    },
+    { signal: events.signal },
+  )
   const stopCamera = startCamera(video, {
     loading() {
       status('Loading hand tracker…')
     },
     ready() {
       ready = true
-      status('Raise your index finger in view of the camera.')
+      status('Face your palm toward the camera.')
     },
     track,
     error: (error) => stop(error),
@@ -167,18 +166,17 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('retry').textContent = task ? 'Restart task' : 'Retry'
     el('retry').hidden = el('skip').hidden = false
     el('recenter').hidden = !task
-    video.classList.toggle('setup', !task)
+    el('mirror').classList.toggle('setup', !task)
+    tips.hidden = true
+    setup = new PinchSetup()
     if (task) {
-      open.length = closed.length = 0
       instruct('moon', bonus)
       moon(targets(task).start)
     } else {
       profile = defaults
-      phase = 'open'
-      open.length = closed.length = released = 0
       ring.setAttribute('visibility', 'hidden')
       el('symbols').replaceChildren()
-      instruct(phase)
+      guidePose()
     }
     if (ready) status('Keep your hand in view.')
   }
@@ -187,6 +185,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     else reset()
   }
   function done() {
+    tips.hidden = true
     if (attempt) results.push(attempt.trial)
     progress.value = 1
     el('count').textContent = 'Done'
@@ -204,52 +203,42 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     motion.reset()
     attempt?.lost()
     ring.style.strokeDashoffset = '1'
-    if (!attempt) {
-      if (phase === 'open') open.length = 0
-      if (phase === 'touch') closed.length = 0
-      released = 0
-    }
+    tips.hidden = true
     status(
       attempt?.running
         ? 'Show your hand to resume the timer.'
-        : 'Raise one index finger in view of the camera.',
+        : 'No hand detected. Show your whole hand in good light.',
     )
   }
-  function setup(sample: Sample) {
-    status('Setup stays on this device.')
-    if (phase === 'retry') return
-    if (phase === 'release') {
-      released = sample.gap >= profile.release ? released + 1 : 0
-      progress.value = (2 + released / 4) / 3
-      if (released >= 4) done()
-      return
+  function guidePose() {
+    const phase = setup.phase
+    if (phase === 'done') {
+      profile = setup.profile
+      return done()
     }
-    const opening = phase === 'open'
-    const samples = opening ? open : closed
-    const pose = opening
-      ? sample.gap >= 0.5
-      : sample.gap <
-        Math.min(
-          0.4,
-          quantile(
-            open.map((s) => s.gap),
-            0.5,
-          ) * 0.55,
-        )
-    if (pose) samples.push(sample)
-    else samples.length = 0
-    progress.value = ((opening ? 0 : 1) + samples.length / 12) / 3
-    if (samples.length < 12) return
-    if (opening) {
-      phase = 'touch'
-      el('count').textContent = '2 of 3'
-    } else {
-      const result = calibrate(open, closed)
-      phase = result ? 'release' : 'retry'
-      profile = result ?? defaults
-      el('count').textContent = result ? '3 of 3' : 'Retry'
-    }
+    el('pose-guide').dataset.pose = phase
+    el('pose-label').textContent = phase === 'touch' ? 'Pinch' : 'Open'
+    el('count').textContent = {
+      open: '1 of 3',
+      touch: '2 of 3',
+      release: '3 of 3',
+      retry: 'Retry',
+    }[phase]
     instruct(phase)
+  }
+  function practice(hand: Landmark[], sample: Sample) {
+    const before = setup.phase
+    if (before === 'retry') return
+    const message = setup.next(sample)
+    tips.hidden = sample.palm < 18
+    markers.forEach((marker, i) => {
+      const p = hand[i === 0 ? 4 : 8]
+      marker.style.left = (1 - p.x) * 100 + '%'
+      marker.style.top = p.y * 100 + '%'
+    })
+    progress.value = setup.progress
+    status(message)
+    if (before !== setup.phase) guidePose()
   }
   function track(hand: Landmark[] | undefined, t: number) {
     if (next || t < since) return
@@ -258,6 +247,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     watchdog = window.setTimeout(lost, 300)
     const aspect = video.videoWidth / video.videoHeight
     const sample = measure(hand, aspect, t)
+    if (!attempt) return practice(hand, sample)
     const point = motion.frame(
       sample,
       gain,
@@ -270,7 +260,6 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     if (!point) return lost()
     dot.setAttribute('visibility', 'visible')
     dot.setAttribute('transform', `translate(${point.x} ${point.y})`)
-    if (!attempt) return setup(sample)
     const { running, circling } = attempt
     const pinch = motion.pinch.armed ? motion.pinch.down : null
     attempt.track(t, point, sample, hand, aspect, pinch)
