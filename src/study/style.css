@@ -108,19 +108,14 @@ dialog .primary { margin-top: 8px }
 #film { width: min(950px, 100vw - 28px, 143svh); padding: 0; max-height: 95svh; overscroll-behavior: contain }
 #film h2 { font-size: 29px; padding: 20px 28px 0 }
 #film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: white }
-.film-footer { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 14px 24px; border-top: 1px solid var(--line) }
-.film-footer summary { cursor: pointer; font-size: 14px; font-weight: 540; padding-block: 12px; color: var(--muted) }
-.film-footer details p { font-size: 15px; margin: 0 0 12px; max-width: 60ch }
-#film-start { min-height: 44px; margin: 0; padding: 10px 20px; white-space: nowrap }
-#film-error { margin: 0 24px 22px }
+#film-start { display: flex; min-height: 44px; margin: 14px auto; padding: 10px 20px; white-space: nowrap }
+#film-text, #film-error { margin: 14px 24px }
 @media (max-width: 630px) {
   .intro-actions { gap: 18px }
   #start { min-width: 120px }
   #watch { font-size: 14px; gap: 6px }
   #film h2 { padding: 16px 18px 0; font-size: 25px }
   #film form { top: 9px; right: 9px }
-  .film-footer { padding: 10px 14px; gap: 4px; flex-wrap: wrap }
-  .film-footer summary { font-size: 13px }
   #film-start { font-size: 14px; gap: 7px; padding: 8px 13px }
 
   header { height: 72px; font-size: 13px }

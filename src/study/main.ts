@@ -63,12 +63,11 @@ el('watch').onclick = () => {
   void player.play().catch(() => {})
 }
 player.onerror = () => {
-  el('film-error').hidden = false
+  el('film-error').hidden = el('film-text').hidden = false
 }
 film.onclose = () => {
   player.pause()
   player.currentTime = 0
-  film.querySelector('details')!.open = false
 }
 el('film-start').onclick = () => {
   film.close()

@@ -232,37 +232,15 @@
         aria-describedby="film-text"
         src="/airink.mp4"
       ></video>
-      <div class="film-footer">
-        <details>
-          <summary>Video transcript</summary>
-          <div id="film-text">
-            <p>
-              Imagine writing on air. A webcam follows small movements of one finger. On the laptop,
-              the word “hello” appears.
-            </p>
-            <p>
-              You could circle a café on a screenshot of a map, write “here” beside it, or sketch a
-              paper plane.
-            </p>
-            <p>
-              When should ink appear? Two fingers follow the same path to a star. One points. The
-              other draws a line.
-            </p>
-            <p>
-              If you opt in, we’ll use your hand movements and timing to train Airink to tell
-              pointing from drawing. Video stays on your device.
-            </p>
-            <p>Try the one-minute study at airink.keananwongso.com.</p>
-          </div>
-        </details>
-        <button id="film-start" class="primary">
-          Begin study <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      <p id="film-error" role="status" hidden>
-        Couldn’t play the film. You can read the transcript or
-        <a class="inline" href="/airink.mp4" download>download the video</a>.
+      <p id="film-text" hidden>
+        Airink aims to let you write over screenshots and sketch in the air with small finger movements.
+        If you opt in, we’ll use hand motion and timing to train Airink to tell pointing from drawing.
+        Your camera video stays on your device.
       </p>
+      <p id="film-error" role="status" hidden>
+        Couldn’t play the film. <a class="inline" href="/airink.mp4" download>Download the video</a>.
+      </p>
+      <button id="film-start" class="primary">Begin study <span aria-hidden="true">→</span></button>
     </dialog>
     <script type="module" src="/src/study/main.ts"></script>
   </body>
