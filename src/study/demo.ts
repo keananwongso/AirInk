@@ -3,9 +3,9 @@ export function gestureDemo() {
   const demo = document.getElementById('demo')!
   const steps = demo.querySelectorAll<HTMLButtonElement>('[data-pose]')
   const hints = [
-    'Make an L with your thumb and index finger. The dot moves without drawing a line.',
-    'Touch your thumb to your index fingertip. Move while pinching to see a line.',
-    'Open back into an L to lift the pen. Now you can move without leaving ink.',
+    'Point with your index finger. Keep your thumb apart to move without ink.',
+    'Touch the side of your index finger near the last crease. Keep pointing as you draw.',
+    'Lift your thumb slightly to stop drawing. You’ll practice three taps before you start.',
   ]
   let timer = 0
   function show(i: number, play = false) {

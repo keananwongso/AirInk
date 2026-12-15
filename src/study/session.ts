@@ -1,6 +1,6 @@
 import { gestureDemo } from './demo.ts'
 import { starPrompt } from './star.ts'
-import { PinchSetup } from './pinch-setup.ts'
+import { sideGap, SideSetup } from '../side-pinch.ts'
 import { startCamera, type Landmark } from '../camera.ts'
 import { HandMotion, measure, cameraPoint, defaults, type Sample, type Point } from '../motion.ts'
 import {
@@ -40,17 +40,20 @@ function moon(start: Point) {
 // Only fixed study copy goes into the prompt markup.
 const prompts = {
   open: [
-    '<strong>Make an L.</strong>',
-    'Index up, thumb out. Hold still. <strong>Only dots appear during setup.</strong>',
+    'Open your hand',
+    'Rest your elbow. Point at one spot and spread your thumb.',
   ],
   touch: [
-    '<strong>Touch</strong> the tips.',
-    'Hold thumb and index together. <strong>No line will appear during setup.</strong>',
+    'Touch the blue line',
+    'Keep pointing. Bring the orange thumb dot to the blue line on the side of your index finger. Hold still.',
   ],
-  release: ['<strong>Release</strong> the pinch.', 'Open your fingers again to lift the pen.'],
-  retry: [
-    '<strong>Try again.</strong>',
-    'We couldn’t separate the poses. Retry or skip to use default settings.',
+  release: [
+    'Lift your thumb',
+    'Leave a small gap, just like you would between letters. Hold it there.',
+  ],
+  verify: [
+    'Try three taps',
+    'Touch the side of your index finger and lift at writing speed. Practice taps leave no ink.',
   ],
   moon: ['Start on the <mark>moon</mark>.', 'Keep the dot still until the ring fills.'],
   point: [
@@ -58,7 +61,7 @@ const prompts = {
     'Move the dot to the <mark>star</mark> and stop. No line should appear.',
   ],
   line: [
-    '<strong>Pinch and hold.</strong>',
+    '<strong>Side pinch and hold.</strong>',
     'Draw a line to the <mark>star</mark>. <strong>Release at the star.</strong>',
   ],
   reopen: [
@@ -106,7 +109,7 @@ function instruct(action: keyof typeof prompts, bonus = false) {
     }
     return
   }
-  if (['open', 'touch', 'release', 'retry', 'reopen'].includes(action)) return
+  if (['open', 'touch', 'release', 'verify', 'reopen'].includes(action)) return
   const pointing = ['moon', 'sum'].includes(action)
   const key = document.createElement('strong')
   key.textContent = bonus
@@ -115,7 +118,7 @@ function instruct(action: keyof typeof prompts, bonus = false) {
       : 'Hold Space to draw. '
     : pointing
       ? 'Keep thumb and index apart. '
-      : 'Pinch to draw. Release to lift. '
+      : 'Side pinch to draw. Release to lift. '
   el('hint').prepend(key)
 }
 
@@ -144,9 +147,10 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   let index = bonus ? 0 : -1
   let attempt: Attempt | undefined
   let profile = defaults
-  let setup = new PinchSetup()
+  let setup = new SideSetup()
   const tips = el('tips')
   const markers = tips.querySelectorAll('span')
+  const segment = tips.querySelector('line')!
   let watchdog = 0
   let next = 0
   let active = true
@@ -163,6 +167,9 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   )
   function showGuide() {
     clearTimeout(watchdog)
+    setup.interrupt()
+    guidePose()
+    tips.hidden = true
     guide.showModal()
     demo.open()
     if (video.srcObject) demo.play()
@@ -217,15 +224,15 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('guide').hidden = !!task
     el('step').textContent = task
       ? (bonus ? 'Space round' : 'Gesture') + ' ' + (index + 1) + ' of ' + queue.length
-      : 'Calibration'
-    el('count').textContent = task ? 'Get ready' : '1 of 3'
+      : 'Side pinch setup'
+    el('count').textContent = task ? 'Get ready' : '1 of 4'
     el('skip').textContent = task ? 'Skip task' : 'Skip setup'
     el('retry').textContent = task ? 'Restart task' : 'Retry'
     el('retry').hidden = el('skip').hidden = false
     el('recenter').hidden = !task
     el('mirror').classList.toggle('setup', !task)
     tips.hidden = true
-    setup = new PinchSetup()
+    setup = new SideSetup()
     if (task) {
       instruct('moon', bonus)
       moon(targets(task).start)
@@ -248,9 +255,9 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('count').textContent = 'Done'
     ring.setAttribute('visibility', 'hidden')
     el('symbols').replaceChildren()
-    el('prompt').textContent = 'Done.'
+    el('prompt').textContent = attempt ? 'Done.' : 'Ready.'
     el('hint').textContent = 'Relax your hand.'
-    status(index === queue.length - 1 ? 'Opening your review…' : 'Next gesture coming up…')
+    status(!attempt ? '✓ ✓ ✓  Three taps complete' : index === queue.length - 1 ? 'Opening your review…' : 'Next gesture coming up…')
     for (const id of ['guide', 'retry', 'skip', 'recenter']) el(id).hidden = true
     next = window.setTimeout(advance, 950)
   }
@@ -258,7 +265,11 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     if (next) return
     dot.setAttribute('visibility', 'hidden')
     motion.reset()
-    attempt?.lost()
+    if (attempt) attempt.lost()
+    else {
+      setup.interrupt()
+      guidePose()
+    }
     ring.style.strokeDashoffset = '1'
     tips.hidden = true
     status(
@@ -270,32 +281,36 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   function guidePose() {
     const phase = setup.phase
     if (phase === 'done') {
-      profile = setup.profile
+      // The side holds use palm-relative coordinates. Keep cursor smoothing independent.
+      profile = { ...setup.profile, tremor: defaults.tremor }
       return done()
     }
-    el('pose-guide').dataset.pose = phase
-    el('pose-label').textContent = phase === 'touch' ? 'Pinch' : 'Open'
-    el('count').textContent = {
-      open: '1 of 3',
-      touch: '2 of 3',
-      release: '3 of 3',
-      retry: 'Retry',
-    }[phase]
-    instruct(phase)
-  }
-  function practice(hand: Landmark[], sample: Sample) {
-    const before = setup.phase
-    if (before === 'retry') return
-    const message = setup.next(sample)
-    tips.hidden = sample.palm < 18
-    markers.forEach((marker, i) => {
-      const p = hand[i === 0 ? 4 : 8]
-      marker.style.left = (1 - p.x) * 100 + '%'
-      marker.style.top = p.y * 100 + '%'
-    })
+    const step = { open: 1, touch: 2, release: 3, verify: 4 }[phase]
+    const count = step + ' of 4'
+    if (el('count').textContent !== count) el('count').textContent = count
     progress.value = setup.progress
-    status(message)
-    if (before !== setup.phase) guidePose()
+    if (el('prompt').dataset.action !== phase) instruct(phase)
+  }
+  function practice(hand: Landmark[], sample: Sample, aspect: number) {
+    setup.next(sample, cameraPoint(hand[5], aspect))
+    guidePose()
+    if (next) return
+    tips.hidden = sample.palm < 18
+    if (tips.hidden) return status('Move your hand closer to the camera.')
+    const x = (i: number) => (1 - hand[i].x) * 100 + '%'
+    const y = (i: number) => hand[i].y * 100 + '%'
+    markers.forEach((marker, i) => {
+      marker.style.left = x(i === 0 ? 4 : 8)
+      marker.style.top = y(i === 0 ? 4 : 8)
+    })
+    segment.setAttribute('x1', x(6))
+    segment.setAttribute('y1', y(6))
+    segment.setAttribute('x2', x(7))
+    segment.setAttribute('y2', y(7))
+    if (setup.phase === 'verify') {
+      const cue = setup.detector.down ? 'Pen down · Lift' : setup.detector.armed ? 'Pen up · Touch' : 'Open your hand'
+      status(cue + ' · ' + setup.taps + '/3 complete ' + '✓'.repeat(setup.taps))
+    } else status(setup.hint || 'Hold steady')
   }
   function track(hand: Landmark[] | undefined, t: number) {
     if (guide.open || next || t < since) return
@@ -304,7 +319,12 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     watchdog = window.setTimeout(lost, 300)
     const aspect = video.videoWidth / video.videoHeight
     const sample = measure(hand, aspect, t)
-    if (!attempt) return practice(hand, sample)
+    if (!bonus) {
+      const gap = sideGap(hand, aspect, sample.palm)
+      if (gap === undefined) return lost()
+      sample.gap = gap
+    }
+    if (!attempt) return practice(hand, sample, aspect)
     const point = motion.frame(
       sample,
       gain,

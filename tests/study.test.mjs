@@ -229,8 +229,9 @@ test('open dwell, short pinch transitions and rearming after loss split ink', ()
   assert.ok(!inkPath(a.trial).includes('L'))
 })
 
-test('v3 requires explicit pinch, unknown on gaps, and independent Space trials', async () => {
+test('v4 requires explicit pinch, unknown on gaps, and independent Space trials', async () => {
   const body = payload()
+  assert.equal(body.version, 'airink-4')
   const frames = body.trials[0].frames
   assert.equal(await request({ ...body, version: 'airink-2' }), 403)
   delete frames[2].pinch
@@ -301,4 +302,17 @@ test('equation needs an open plus visit and a loop around six', () => {
   assert.equal(warning(a.trial), 'Ink before the plus')
   a.trial.frames.find((f) => f.ms === 150).pinch = false
   assert.equal(warning(a.trial), '')
+})
+
+test('an open v3 tab retains its original consent and deletion works after rollout', async () => {
+  const body = { ...payload(), version: 'airink-3' }
+  assert.equal(await request({ ...body, consent: false }), 403)
+  assert.equal(await request(body), 204)
+  assert.deepEqual(JSON.parse([...records.values()][0].data).consent, {
+    version: 'airink-3',
+    agreement: 'I agree to share selected hand movements, gesture states and timing to train Airink’s model.',
+    accepted: true,
+  })
+  assert.equal(await request({ receipt }, 'DELETE'), 204)
+  assert.equal(records.size, 0)
 })

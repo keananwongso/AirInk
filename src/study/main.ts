@@ -51,7 +51,7 @@ el('how').onclick = () =>
   info('How it works', [
     ['Watch the demo.', 'Start demo opens the camera with a short guide to pointing and drawing.'],
     ['Hold the dot on the moon.', 'When it disappears, follow the new instruction.'],
-    ['Open to point.', 'Pinch to draw and release to lift. The Space round is optional.'],
+    ['Open to point.', 'Touch your thumb to the side of your index finger to draw. Lift it to move. The Space round is optional.'],
     ['Choose what to share.', 'You can discard everything.'],
   ])
 el('privacy').onclick = el('details').onclick = () =>

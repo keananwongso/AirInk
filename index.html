@@ -139,22 +139,20 @@
       <dialog id="setup" aria-labelledby="guide-title">
         <form method="dialog"><button aria-label="Close guide">×</button></form>
         <p class="eyebrow">Quick guide</p>
-        <h2 id="guide-title">Point and pinch.</h2>
+        <h2 id="guide-title">Point and side pinch.</h2>
         <div id="demo" data-pose="open">
           <svg viewBox="0 0 420 178" aria-hidden="true">
             <defs>
               <g id="hand" stroke="#191917" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="white">
-                <g class="apart">
-                  <path d="M76 157 Q76 142 60 129 L16 88 C4 74 20 62 34 73 L61 91 Q73 99 73 82 V24 C73 6 96 6 96 24 V68 L161 89 Q170 120 146 143 V157"/>
-                  <g fill="#3061ff" stroke="white" stroke-width="2">
-                    <circle cx="84.5" cy="24" r="8"/><circle cx="23" cy="82" r="8"/>
-                  </g>
-                  <path d="M29 59 Q36 33 62 26" stroke="#3061ff" stroke-dasharray="3 7" fill="none"/>
-                </g>
-                <g class="together">
-                  <path d="M76 157 Q76 142 60 129 Q28 102 28 61 Q27 46 39 44 Q50 42 51 58 Q54 81 66 85 Q83 83 79 56 Q76 39 55 54 Q44 62 37 52 Q30 44 41 34 Q79 4 100 51 L161 89 Q170 120 146 143 V157"/>
-                  <circle cx="40" cy="49" r="16" stroke="none" fill="#ffce18"/>
-                  <circle cx="40" cy="49" r="8" fill="#3061ff" stroke="white" stroke-width="2"/>
+                <path class="apart" d="M76 157 Q76 142 60 129 L16 88 C4 74 20 62 34 73 L61 91 Q73 99 73 82 V24 C73 6 96 6 96 24 V68 L161 89 Q170 120 146 143 V157"/>
+                <path class="together" d="M76 157 Q76 142 60 129 Q40 108 46 80 L50 48 Q52 32 65 36 Q74 39 73 53 V24 C73 6 96 6 96 24 V68 L161 89 Q170 120 146 143 V157"/>
+                <path class="together" d="M73 53 L69 86" fill="none"/>
+                <path class="apart" d="M32 58 Q42 44 58 46" stroke="#3061ff" stroke-dasharray="3 6" fill="none"/>
+                <path d="M82 38 V56" stroke="#00bce8" stroke-width="7"/>
+                <g stroke="white" stroke-width="2">
+                  <circle cx="84.5" cy="24" r="8" fill="#3061ff"/>
+                  <circle class="apart" cx="23" cy="82" r="8" fill="#ffac25"/>
+                  <circle class="together" cx="72" cy="47" r="9" fill="#ffac25"/>
                 </g>
                 <path d="M96 89 V65 C96 48 120 48 120 65 V89 C120 105 96 105 96 89Z"/>
                 <path d="M120 91 V71 C120 55 143 55 143 73 V91 C143 108 120 108 120 91Z"/>
@@ -169,8 +167,8 @@
           </svg>
           <div id="poses" role="group" aria-label="Try each step of the demo">
             <button data-pose="open" aria-pressed="true">1. Open</button>
-            <button data-pose="touch" aria-pressed="false">2. Pinch</button>
-            <button data-pose="release" aria-pressed="false">3. Release</button>
+            <button data-pose="touch" aria-pressed="false">2. Touch</button>
+            <button data-pose="release" aria-pressed="false">3. Lift</button>
           </div>
           <p id="demo-hint" class="lede" aria-live="polite"></p>
         </div>
@@ -210,13 +208,12 @@
               <circle r="13" stroke="white" stroke-width="4" fill="#009fdd" />
             </g>
           </svg>
-          <div id="pose-guide" aria-hidden="true">
-            <svg viewBox="0 0 178 168"><use href="#hand"/></svg>
-            <strong id="pose-label">Open</strong>
-          </div>
           <div id="mirror">
             <video id="camera-preview" muted playsinline aria-label="Local camera preview"></video>
-            <div id="tips" hidden><span></span><span></span></div>
+            <div id="tips" hidden aria-hidden="true">
+              <svg><line stroke="#62efff" stroke-width="8" stroke-linecap="round"/></svg>
+              <span></span><span></span>
+            </div>
           </div>
         </div>
         <p id="signal" role="status"></p>

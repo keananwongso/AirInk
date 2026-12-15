@@ -2,6 +2,13 @@ import { createHash } from 'node:crypto'
 import { del, put } from '@vercel/blob'
 import consent from '../src/study/consent.json' with { type: 'json' }
 
+// Tabs opened before the side-pinch rollout have the same schema and agreement.
+// Keep their fingertip labels in the original cohort.
+const fingertipConsent = {
+  version: 'airink-3',
+  agreement: 'I agree to share selected hand movements, gesture states and timing to train Airink’s model.',
+}
+
 const exact = (obj, keys) =>
   obj &&
   typeof obj === 'object' &&
@@ -113,10 +120,11 @@ export default async function handler(req, res) {
   if (typeof body?.receipt !== 'string' || !/^[a-f0-9]{64}$/.test(body.receipt)) return finish(400)
   const path = 'sessions/' + createHash('sha256').update(body.receipt).digest('hex') + '.json'
   const deleting = req.method === 'DELETE'
+  const terms = body.version === fingertipConsent.version ? fingertipConsent : consent
   if (deleting) {
     if (!exact(body, ['receipt'])) return finish(400)
   } else {
-    if (body.consent !== true || body.version !== consent.version) return finish(403)
+    if (body.consent !== true || body.version !== terms.version) return finish(403)
     if (
       !exact(body, ['consent', 'version', 'trials', 'receipt']) ||
       !Array.isArray(body.trials) ||
@@ -134,7 +142,7 @@ export default async function handler(req, res) {
     } else {
       const payload = JSON.stringify({
         receivedAt: new Date().toISOString(),
-        consent: { ...consent, accepted: true },
+        consent: { ...terms, accepted: true },
         trials: body.trials,
       })
       if (Buffer.byteLength(payload) > 2000000) return finish(413)

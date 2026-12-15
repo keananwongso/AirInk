@@ -44,7 +44,7 @@ The app processes video on your device and stores boards in your browser. **Air 
 
 ## One-minute study
 
-The [study](https://airink.keananwongso.com/) starts with a local calibration. Hold thumb and index apart, touch the tips, then release. Retry or skip to use default thresholds. Move the blue dot to the moon with fingers apart. Keep them apart to point, pinch to draw and release to lift. Visitors point and draw on matched star routes, write 12, then point at + before circling 6. Three extra tasks use Space alone. Review opens with the camera off. Visitors can exclude paths or discard everything. Video, audio, calibration samples and unfinished attempts are excluded. Changing the selection clears consent.
+The [study](https://airink.keananwongso.com/) starts with a local calibration. Point with the index extended, touch the thumb to the side of the index near the last crease, then demonstrate a small lift. Verify three touch-and-lift cycles without ink. Retry or skip to use default thresholds. Move the blue dot to the moon with fingers apart. Keep them apart to point, pinch to draw and release to lift. Visitors point and draw on matched star routes, write 12, then point at + before circling 6. Three extra tasks use Space alone. Review opens with the camera off. Visitors can exclude paths or discard everything. Video, audio, calibration samples and unfinished attempts are excluded. Changing the selection clears consent.
 
 The browser only sends motion after an explicit agreement and a separate share action. The private Vercel Blob store is connected to production only. The Vercel project owner can inspect JSON under **Storage → airink-study → sessions**. There is no public read route. Vite and static deployments only run the exercises. They cannot accept submissions. To host your own study, update the privacy copy and preview URL for your project and connect a private Blob store to Vercel production. Change the version in `src/study/consent.json` when changing the terms.
 
@@ -53,7 +53,7 @@ Each record contains the accepted wording, version, receipt time and selected tr
 ### Reading the data
 
 - Treat each session as a group when splitting training and evaluation. No participant identifier links multiple visits.
-- Check the stored consent version first. Legacy `airink-2` frames have no pinch field. Keep those records separate. New submissions use `airink-3`. Receipt-based deletion works across versions.
+- Check the stored consent version first. Legacy `airink-2` frames have no pinch field. Keep those records separate. `airink-3` used fingertip contact. New `airink-4` submissions use thumb contact along the middle segment of the index finger. Keep these cohorts separate. Receipt-based deletion works across versions.
 - Main frames carry observed `pinch` (true for down, false for up, null for unknown). The first frame marks a segment start after open dwell. Later gaps start unknown until a tracked open state. Keep transitions even inside the normal 25 ms sampling interval. Ignore unknown states for supervision.
 - The camera-only tasks have **task-level prompts**. Their `keys` value is null. A line prompt can include pauses and repositioning. Never label the entire clip as ink. No Auto output is used for labels.
 - The optional round has `bonus: true` and `pinch: null` throughout. Each `keys` pair gives milliseconds and a Space-down boolean. Empty arrays mean no observed press. Check for missed key presses and releases before scoring. The review flags likely misses and leaves them unchecked by default.
@@ -61,7 +61,7 @@ Each record contains the accepted wording, version, receipt time and selected tr
 
 ### Evaluating intent
 
-Pinch is a noisy proxy for intent. Occlusion, finger motion during closure and delayed release can shift stroke boundaries. Training against pinch with thumb–index distance, the underlying landmark pair, threshold state or a reconstruction of those inputs risks learning the detector itself. Exclude these features, the task identity and screen targets. Use the independent Space round to check transfer to unpinched writing, allowing for key timing errors.
+Pinch is a noisy proxy for intent. Occlusion, finger motion during closure and delayed release can shift stroke boundaries. Training against pinch with thumb–index distance, the underlying landmarks (4 and 8 for tip, 4 and 6–7 for side), threshold state or a reconstruction of those inputs risks learning the detector itself. Exclude these features, the task identity and screen targets. Use the independent Space round to check transfer to unpinched writing, allowing for key timing errors.
 
 For a future baseline, hold out entire sessions before making windows or fitting normalization. Start with logistic regression on trailing motion features such as speed, direction changes and wrist-relative displacement. Compare false ink while pointing, missed ink, and onset and lift delay on held-out sessions. Only then consider a causal 1D CNN using past and current samples with the same split and gap boundaries. No model is trained by the study.
 
