@@ -40,7 +40,6 @@ h1:focus { outline: none }
 #watch { display: inline-flex; align-items: center; gap: 9px; font-weight: 540; min-height: 48px }
 #watch:hover, #film summary:hover { color: var(--accent) }
 .note { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 16px }
-.note i { font-style: normal; padding: 0 3px }
 .narrow { max-width: 605px }
 .narrow .lede { max-width: 485px; font-size: 18px }
 strong { font-weight: 700; color: var(--ink) }
