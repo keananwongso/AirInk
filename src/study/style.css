@@ -35,10 +35,24 @@ h1:focus { outline: none }
 .primary:hover span { transform: translateX(4px) }
 .secondary, #extra, #copy { background: #f3f3f0 }
 .secondary:hover, #extra:hover, #copy:hover { background: #e8e8e5 }
-.intro-actions { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 31px 0 0 }
+.intro-actions { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 31px 0 0 }
 #start { min-width: 145px }
-#watch { display: inline-flex; align-items: center; gap: 9px; font-weight: 540; min-height: 48px }
-#watch:hover { color: var(--accent) }
+#watch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 22px 0 18px;
+  border-radius: 100px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s, transform .2s;
+}
+#watch span { font-size: .84em; font-weight: 500; padding-left: 11px; border-left: 1px solid #ffffff66 }
+#watch:hover { background: #1c42ce; transform: translateY(-2px) }
 .note { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 16px }
 .narrow { max-width: 605px }
 .narrow .lede { max-width: 485px; font-size: 18px }
@@ -142,9 +156,9 @@ dialog .primary { margin-top: 8px }
 #film-start { align-self: center; margin-top: 26px }
 #film-text, #film-error { margin: 14px 24px }
 @media (max-width: 630px) {
-  .intro-actions { gap: 18px }
-  #start { min-width: 120px }
-  #watch { font-size: 14px; gap: 6px }
+  .intro-actions { gap: 10px }
+  #start { min-width: 104px; padding-inline: 16px; gap: 10px }
+  #watch { font-size: 14px; gap: 6px; padding-inline: 12px 16px }
   #setup .lede { font-size: 16px }
   #sound { min-width: 94px; font-size: 14px; gap: 5px }
   #film h2 { font-size: clamp(24px, 7.6vw, 36px) }
@@ -175,6 +189,10 @@ dialog .primary { margin-top: 8px }
   nav { font-size: 12px; gap: 12px }
   nav span { margin-left: 0; font-size: 14px }
   .wordmark { font-size: 12px; letter-spacing: .14em; gap: 4px }
+}
+@media (max-width: 360px) {
+  .intro-actions { flex-direction: column }
+  #watch, #start { width: 208px; min-height: 46px }
 }
 @media (max-width: 370px) {
   .wordmark { font-size: 0; gap: 0 }
