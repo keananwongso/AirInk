@@ -68,7 +68,7 @@ progress::-moz-progress-bar { background: var(--ink) }
 #hint { margin-top: 12px; min-height: 2.85em; line-height: 1.45; color: #50504b; font-size: 17px; text-wrap: balance; max-width: 580px; margin-inline: auto }
 .plane { position: relative; width: min(100%, 99svh); margin: 16px auto; background: #f8f8f6; border-radius: 24px }
 .plane svg { width: 100%; display: block; overflow: visible }
-video { position: absolute; width: 18%; bottom: 4%; right: 2%; border-radius: 10px; transform: scaleX(-1); background: #eaeae7 }
+#camera-preview { position: absolute; width: 18%; bottom: 4%; right: 2%; border-radius: 10px; transform: scaleX(-1); background: #eaeae7 }
 #signal { line-height: 1.5; min-height: 1.5em; font-weight: 560; text-wrap: balance }
 #live .actions { margin-top: 7px; font-size: 14px; color: var(--muted) }
 #review { max-width: 790px; padding-top: 12px }

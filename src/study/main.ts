@@ -4,7 +4,7 @@ import { warning, type Trial } from './protocol.ts'
 import consent from './consent.json'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
-const dialog = document.querySelector('dialog')!
+const dialog = el<HTMLDialogElement>('info-dialog')
 const agree = el<HTMLInputElement>('agree')
 const send = el<HTMLButtonElement>('send')
 const link = el<HTMLInputElement>('link')

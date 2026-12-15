@@ -157,7 +157,7 @@
               <circle r="13" stroke="white" stroke-width="4" fill="#009fdd" />
             </g>
           </svg>
-          <video muted playsinline aria-label="Local camera preview"></video>
+          <video id="camera-preview" muted playsinline aria-label="Local camera preview"></video>
         </div>
         <p id="signal" role="status"></p>
         <div class="actions">
@@ -198,7 +198,7 @@
         <p class="note" role="status" id="feedback"></p>
       </section>
     </main>
-    <dialog aria-labelledby="modal-title">
+    <dialog id="info-dialog" aria-labelledby="modal-title">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2 id="modal-title"></h2>
       <div id="info"></div>

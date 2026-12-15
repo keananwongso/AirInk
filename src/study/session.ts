@@ -13,7 +13,7 @@ import {
 } from './protocol.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
-const video = document.querySelector('video')!
+const video = el<HTMLVideoElement>('camera-preview')
 const ring = document.querySelector<SVGCircleElement>('#ring')!
 const dot = document.querySelector<SVGGElement>('#dot')!
 const signal = el('signal')
