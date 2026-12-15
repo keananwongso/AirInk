@@ -1,4 +1,4 @@
 {
-  "version": "airink-2",
-  "agreement": "I agree to share these hand movements and timing to train Airink’s model."
+  "version": "airink-3",
+  "agreement": "I agree to share selected hand movements, gesture states and timing to train Airink’s model."
 }

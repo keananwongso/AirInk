@@ -33,9 +33,10 @@ function validTrial(trial) {
   if (!Array.isArray(frames) || frames.length < 20 || frames.length > 360) return false
   let last = -1
   let tracked = 0
+  let unknown = false
   for (const f of frames) {
     if (
-      !exact(f, ['ms', 'x', 'y', 'hand', 'gap']) ||
+      !exact(f, ['ms', 'x', 'y', 'hand', 'gap', 'pinch']) ||
       !clock(f.ms) ||
       f.ms <= last ||
       !within(f.x, 1000) ||
@@ -47,6 +48,15 @@ function validTrial(trial) {
     )
       return false
     if (last === -1 && (!f.gap || f.ms !== 0)) return false
+    // The initial dwell is open. After a loss, wait for an observed release.
+    if (bonus || (f.gap && last !== -1)) {
+      if (f.pinch !== null) return false
+      unknown = true
+    } else {
+      if (last === -1 && f.pinch !== false) return false
+      if (unknown && f.pinch === false) unknown = false
+      if (unknown ? f.pinch !== null : typeof f.pinch !== 'boolean') return false
+    }
     if (!f.gap) {
       if (f.ms - last > 205) return false
       tracked += f.ms - last

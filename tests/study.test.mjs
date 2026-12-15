@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
-import { Attempt, tasks, targets, warning } from '../src/study/protocol.ts'
+import { Attempt, tasks, targets, warning, inkPath } from '../src/study/protocol.ts'
 import { measure } from '../src/motion.ts'
 import { startCamera } from '../src/camera.ts'
 import consent from '../src/study/consent.json' with { type: 'json' }
 
 const hand = Array.from({ length: 21 }, (_, i) => ({ x: 0.5 + i / 150, y: 0.3, z: i / 100 }))
 function sample(a, t, point = targets(a.trial).start) {
-  a.track(t, point, measure(hand, 1, t), hand, 1)
+  a.track(t, point, measure(hand, 1, t), hand, 1, false)
 }
 function completed(task, order) {
   const a = new Attempt(task, order)
@@ -72,7 +72,7 @@ test('bonus Space timestamps are independent of frames and omit repeated events'
     [160, true],
     [181, false],
   ])
-  assert.equal(warning(a.trial), '')
+  assert.equal(warning(a.trial), 'No ink')
 })
 
 test('closing while camera permission is pending shuts down a late stream', async () => {
@@ -206,5 +206,45 @@ test('the equation advances from pointing at plus to circling six only after rea
   assert.equal(warning(a.trial), 'Missed the 6')
   sample(a, 1100, { x: 775, y: 250 })
   assert.equal(a.circling, true)
-  assert.equal(warning(a.trial), '')
+  assert.equal(warning(a.trial), 'No ink')
+})
+
+test('open dwell, short pinch transitions and rearming after loss split ink', () => {
+  const a = new Attempt(tasks()[0], 0)
+  const frame = (t, pinch) => a.track(t, targets(a.trial).start, hand[8], hand, 1, pinch)
+  for (let t = 0; t <= 1000; t += 50) frame(t, true)
+  assert.equal(a.running, false)
+  for (let t = 1050; t <= 1950; t += 50) frame(t, false)
+  for (const [i, state] of [true, false, true].entries()) frame(1955 + i * 5, state)
+  a.lost()
+  frame(1970, null)
+  frame(2010, null)
+  frame(2015, false)
+  frame(2020, true)
+  assert.deepEqual(a.trial.frames.slice(-7).map(f => f.pinch),
+    [true, false, true, null, null, false, true])
+  assert.equal(inkPath(a.trial).split('M').length - 1, 3)
+  assert.ok(!inkPath(a.trial).includes('L'))
+})
+
+test('v3 requires explicit pinch, unknown on gaps, and independent Space trials', async () => {
+  const body = payload()
+  const frames = body.trials[0].frames
+  assert.equal(await request({...body, version: 'airink-2'}), 403)
+  delete frames[2].pinch
+  assert.equal(await request(body), 400)
+  frames[2].pinch = 'closed'
+  assert.equal(await request(body), 400)
+  frames[2].gap = true
+  frames[2].pinch = true
+  assert.equal(await request(body), 400)
+  frames[2].pinch = null
+  frames[3].pinch = true
+  assert.equal(await request(body), 400)
+  frames[3].pinch = null
+  body.trials[6].frames[1].pinch = false
+  assert.equal(await request(body), 400)
+  body.trials[6].frames[1].pinch = null
+  assert.equal(await request(body), 204)
+  await request({receipt}, 'DELETE')
 })
