@@ -49,6 +49,13 @@ export type Clip = {
 }
 
 const round = (x: number) => Math.round(x * 100) / 100
+export function relativeLandmarks(hand: Point[], aspect: number, origin: Point) {
+  return hand.flatMap((p: Point & { z?: number }) => {
+    const q = cameraPoint(p, aspect)
+    return [round(q.x - origin.x), round(q.y - origin.y), round((p.z ?? 0) * aspect * 720)]
+  })
+}
+
 export class Segment {
   clip: Clip
   start: Sample
@@ -89,16 +96,12 @@ export class Segment {
     const frames = this.clip.frames
     const ms = round(s.t - this.start.t)
     const previous = frames.at(-1)
-    const coords = hand.flatMap((p: Point & { z?: number }) => {
-      const q = cameraPoint(p, aspect)
-      return [round(q.x - this.start.x), round(q.y - this.start.y), round((p.z ?? 0) * aspect * 720)]
-    })
     frames.push({
       ms,
       breakBefore: !previous || this.gap || ms - previous.ms > 180,
       x: round(obs.point.x - this.origin.x),
       y: round(obs.point.y - this.origin.y),
-      hand: coords,
+      hand: relativeLandmarks(hand, aspect, this.start),
       palm: round(s.palm),
       gap: round(s.gap),
       pen: obs.pen,

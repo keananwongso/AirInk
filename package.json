@@ -17,8 +17,15 @@
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@mediapipe/tasks-vision": "^1.4.0",
+    "@vercel/blob": "^2.9.0",
     "idb": "^8.0.4",
     "lucide": "^1.91.0"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "4.6.7"
+    }
   }
 }

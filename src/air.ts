@@ -1,3 +1,4 @@
+import { startCamera } from './camera.ts'
 import { motionHistory } from './motion-history.ts'
 import { AutoPen } from './auto.ts'
 import { motionLab } from './lab.ts'
@@ -79,11 +80,8 @@ export function airDraw(
     clearTimeout(timer)
     lessons.start()
   }
-  let worker: Worker | undefined
-  let stream: MediaStream | undefined
-  let raf = 0,
-    timer = 0,
-    generation = 0
+  let stopCamera: (() => void) | undefined
+  let timer = 0
   let space = false,
     blocked = false
   const status = (s: string) => {
@@ -102,14 +100,9 @@ export function airDraw(
     history.finish()
     lab.close()
     lessons.close()
-    generation++
-    cancelAnimationFrame(raf)
     clearTimeout(timer)
-    worker?.terminate()
-    worker = undefined
-    stream?.getTracks().forEach((track) => track.stop())
-    stream = undefined
-    video.srcObject = null
+    stopCamera?.()
+    stopCamera = undefined
     lift()
     motion.reset(true)
     el('air').hidden = true
@@ -242,76 +235,20 @@ export function airDraw(
     clearTimeout(timer)
     timer = window.setTimeout(lost, 240)
   }
-  async function start() {
-    const id = ++generation
+  function start() {
     el('camera').setAttribute('aria-pressed', 'true')
     el('air').hidden = el('preview').hidden = false
     testButton.disabled = btnCalibrate.disabled = true
     status('Allow camera access')
-    try {
-      const feed = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      })
-      if (id !== generation) {
-        feed.getTracks().forEach((t) => t.stop())
-        return
-      }
-      stream = feed
-      feed.getVideoTracks()[0].onended = () => {
-        if (id === generation) stop('Camera disconnected')
-      }
-      video.srcObject = feed
-      await video.play()
-      if (id !== generation) return
-      status('Loading tracker…')
-      const tracker = (worker = new Worker(new URL('./tracker.ts', import.meta.url), { type: 'module' }))
-      const failed = () => {
-        if (id === generation) stop('Tracking failed. Try the latest Chrome with hardware acceleration.')
-      }
-      tracker.onerror = failed
-      let last = -1
-      // Keep at most one frame in flight to avoid recording a backlog of old gestures.
-      async function capture() {
-        if (id !== generation) return
-        const frame = video.getVideoPlaybackQuality?.().totalVideoFrames || video.currentTime
-        if (video.readyState < 2 || frame === last) {
-          raf = requestAnimationFrame(capture)
-          return
-        }
-        last = frame
-        try {
-          const t = performance.now()
-          const image = await createImageBitmap(video)
-          if (id !== generation) {
-            image.close()
-            return
-          }
-          tracker.postMessage({ image, t }, [image])
-        } catch {
-          failed()
-        }
-      }
-      tracker.onmessage = ({ data }) => {
-        if (id !== generation) return
-        if (data.error) {
-          failed()
-          return
-        }
-        if (data.ready) {
-          testButton.disabled = btnCalibrate.disabled = false
-          status('Show your hand')
-        } else track(data.hand, data.t)
-        raf = requestAnimationFrame(capture)
-      }
-    } catch (e) {
-      if (id === generation)
-        stop(
-          e instanceof DOMException && e.name === 'NotAllowedError'
-            ? 'Allow camera access in browser settings to use Air draw.'
-            : 'Could not open the camera. Check your device and try again.',
-        )
-    }
+    stopCamera = startCamera(video, {
+      loading: () => status('Loading tracker…'),
+      ready: () => {
+        testButton.disabled = btnCalibrate.disabled = false
+        status('Show your hand')
+      },
+      track,
+      error: stop,
+    })
   }
   el('camera').onclick = () => (el('air').hidden ? start() : stop())
   el('stop').onclick = () => stop()

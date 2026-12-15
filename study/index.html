@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Can you write in the air? · Airink</title>
+    <meta
+      name="description"
+      content="Try six tiny gestures in your browser. Help Airink learn when you're drawing and when you're just pointing."
+    />
+    <meta property="og:title" content="Can you write in the air?" />
+    <meta
+      property="og:description"
+      content="Six gestures, one minute. Help Airink tell drawing from pointing. Video stays on your device."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://airink.keananwongso.com/airink-study.png" />
+    <meta
+      property="og:image:alt"
+      content="A looping ink line over three colorful brush strokes. Can you write in the air?"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/study/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="/study/" aria-label="Airink study home">
+        <svg width="35" height="30" viewBox="0 0 42 36" aria-hidden="true">
+          <path
+            d="M3 26Q20 -3 21 8C22 14 8 38 20 24S35 12 30 21Q26 30 39 23"
+            stroke="currentColor"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </svg>
+        Airink
+      </a>
+      <nav>
+        <button id="how">How it works</button>
+        <button id="privacy">Privacy</button>
+        <a class="board" href="/">Whiteboard <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button id="exit" hidden>Exit study ×</button>
+    </header>
+    <main>
+      <section id="intro" class="page">
+        <button id="art" type="button" aria-label="Replay ink animation">
+          <svg
+            viewBox="0 0 660 330"
+            fill="none"
+            aria-hidden="true"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <g class="layer">
+              <path
+                stroke="#ff4636"
+                stroke-width="72"
+                d="M95 209 C104 133 174 70 209 93 C243 115 154 242 203 250 C245 257 281 185 300 163"
+              />
+            </g>
+            <g class="layer">
+              <path
+                stroke="#ffcc10"
+                stroke-width="80"
+                d="M265 198 C297 183 358 102 381 74 C349 133 302 246 344 247 C379 248 419 190 438 167"
+              />
+            </g>
+            <g class="layer">
+              <path
+                stroke="#3061ff"
+                stroke-width="70"
+                d="M445 175 C474 225 567 183 560 123 C553 63 477 87 463 158 C445 250 543 276 606 208"
+              />
+            </g>
+            <g class="layer">
+              <path
+                class="thread"
+                stroke="#171715"
+                stroke-width="8.5"
+                d="M26 247 C73 255 186 84 142 73 C100 62 70 214 139 209 C201 205 251 24 301 43 C348 61 168 297 265 292 C337 288 424 72 455 95 C476 110 354 274 428 272 C474 270 504 142 535 165 C555 180 510 213 546 211 Q589 208 627 136"
+              />
+            </g>
+            <g class="layer">
+              <circle fill="#171715" cx="629" cy="134" r="12" />
+              <circle cx="485" cy="47" fill="#3061ff" r="15" />
+              <circle cx="53" cy="157" r="10" fill="#ff4636" />
+            </g>
+          </svg>
+        </button>
+        <p class="eyebrow">A one-minute experiment</p>
+        <h1>Can you write in the air?</h1>
+        <p class="lede">
+          Help Airink learn the difference between drawing<br class="wide" />
+          a line and just pointing at something.
+        </p>
+        <button class="primary" id="start">Try it <span aria-hidden="true">→</span></button>
+        <p class="note">Webcam required <i>·</i> Video stays on your device</p>
+        <noscript>Enable JavaScript to try this study.</noscript>
+      </section>
+      <section id="setup" class="page narrow" hidden>
+        <p class="eyebrow">Before you start</p>
+        <h1>Just your fingertip.</h1>
+        <p class="lede">
+          Rest your elbow and raise one index finger. A blue dot will follow it through six short
+          tasks.
+        </p>
+        <div class="steps">
+          <p>
+            <b>01</b><span>Point or draw as you normally would. No pinching or pressing keys.</span>
+          </p>
+          <p>
+            <b>02</b
+            ><span
+              >Your browser turns camera frames into hand coordinates. Video stays here. Your
+              microphone stays off.</span
+            >
+          </p>
+          <p>
+            <b>03</b
+            ><span
+              >Review your paths and decide if you want to share any for model training. You can
+              discard everything.</span
+            >
+          </p>
+        </div>
+        <div class="actions">
+          <button id="enable" class="primary">Allow camera <span aria-hidden="true">→</span></button
+          ><button id="back">Go back</button>
+        </div>
+        <p class="note">Works best on a laptop in good light</p>
+      </section>
+      <section id="live" class="page" hidden>
+        <div class="status">
+          <span id="step" class="eyebrow"></span
+          ><progress id="time" max="1" value="0" aria-label="Task progress"></progress
+          ><span id="count"></span>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h1 id="prompt"></h1>
+          <p id="hint"></p>
+        </div>
+        <div class="plane">
+          <svg
+            viewBox="0 0 1000 500"
+            role="img"
+            aria-label="Move the blue dot by moving your index finger"
+          >
+            <g id="symbols"></g>
+            <circle
+              id="ring"
+              r="66"
+              fill="none"
+              stroke="#20201f"
+              stroke-width="4"
+              pathLength="1"
+              stroke-dasharray="1"
+            />
+            <g id="dot" visibility="hidden">
+              <circle r="23" fill="#00c7ff" fill-opacity=".22" />
+              <circle r="13" stroke="white" stroke-width="4" fill="#009fdd" />
+            </g>
+          </svg>
+          <video muted playsinline aria-label="Local camera preview"></video>
+        </div>
+        <p id="signal" role="status"></p>
+        <div class="actions">
+          <button id="retry">Restart task</button>
+          <button id="recenter">Recenter dot</button>
+          <button id="skip">Skip task</button>
+        </div>
+      </section>
+      <section id="review" class="page" hidden>
+        <p class="eyebrow">Camera off</p>
+        <h1>Here’s how you moved.</h1>
+        <p class="lede" id="review-note"></p>
+        <div id="paths"></div>
+        <button id="extra">Add an optional Space round <span>+30 sec</span></button>
+        <div id="share">
+          <label class="permission"
+            ><input type="checkbox" id="agree" /><span id="agreement"></span
+          ></label>
+          <p class="note">
+            No video or sound. You’ll get a private deletion link.
+            <button class="inline" id="details">Data details</button>
+          </p>
+          <div class="actions">
+            <button id="send" class="primary" disabled>Share selected</button
+            ><button id="discard" class="secondary">Discard all</button>
+          </div>
+        </div>
+      </section>
+      <section id="message" class="page narrow" hidden>
+        <p class="eyebrow" id="tag"></p>
+        <h1 id="title"></h1>
+        <p class="lede" id="body"></p>
+        <div id="receipt" hidden>
+          <label for="link">Save this private link to delete your data later.</label>
+          <div><input id="link" readonly /><button id="copy">Copy</button></div>
+        </div>
+        <div id="choices" class="actions"></div>
+        <p class="note" role="status" id="feedback"></p>
+      </section>
+    </main>
+    <dialog aria-labelledby="modal-title">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="modal-title"></h2>
+      <div id="info"></div>
+      <button id="close" class="primary">Got it</button>
+    </dialog>
+    <script type="module" src="/src/study/main.ts"></script>
+  </body>
+</html>

@@ -10,3 +10,6 @@ public/hand_landmarker.task
 airink-auto-*.json
 airink-motion-*.json
 airink-calibration*.json
+
+airink-study-*.json
+sessions/
