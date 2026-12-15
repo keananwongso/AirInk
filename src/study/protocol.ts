@@ -89,11 +89,14 @@ export function warning(trial: Trial) {
   if (!end && !frames.some((f) => distance(f, frames[0]) >= 45)) return 'Very little movement'
   const lines = strokes(trial)
   const ink = lines.flat()
+  let plusTime = -1
   if (cue === 'sum') {
     const first = frames.findIndex(
       (f) => onPlus(f) && (keys ? !ink.includes(f) : f.pinch === false),
     )
     if (first === -1) return 'Missed the plus sign'
+    plusTime = frames[first].ms
+    if (ink.some((f) => f.ms <= plusTime)) return 'Ink before the plus'
     if (!frames.some((f, i) => i > first && distance(f, six) <= 180)) return 'Missed the 6'
   }
   if (keys && cue !== 'point' && !keys.length) return 'No Space press'
@@ -114,12 +117,12 @@ export function warning(trial: Trial) {
       return 'Incomplete line'
     if (cue === 'digits' && substantial.length < 2) return 'Check both digits'
     if (cue === 'sum') {
-      const first = frames.find((f) => onPlus(f) && !ink.includes(f))!
       if (
         !substantial.some((line) => {
           const near = line.filter((p) => distance(p, six) <= 180)
           return (
-            line[0].ms > first.ms &&
+            line[0].ms > plusTime &&
+            distance(line[0], line.at(-1)!) < 110 &&
             (['x', 'y'] as const).every(
               (axis) =>
                 near.some((p) => p[axis] < six[axis] - 30) &&
@@ -178,7 +181,10 @@ export class Attempt {
     const gap = this.interrupted
     this.last = t
     this.interrupted = false
-    const pinch = this.trial.bonus || gap ? null : observed
+    const frames = this.trial.frames
+    const previous = frames.at(-1)
+    const awaitingOpen = previous?.pinch === null && observed !== false
+    const pinch = this.trial.bonus || gap || awaitingOpen ? null : observed
     const open = this.trial.bonus ? !this.trial.keys?.at(-1)?.[1] : pinch === false
     if (!this.running) {
       if (!open || distance(point, targets(this.trial).start) > 70) this.dwell = 0
@@ -187,10 +193,8 @@ export class Attempt {
       this.started = t
       this.origin = sample
     } else if (!gap) this.elapsed += dt
-    const frames = this.trial.frames
     const ms = Math.round(t - this.started!)
     // Bound storage on high refresh-rate cameras. Preserve the first frame after a gap.
-    const previous = frames.at(-1)
     const plusHit = this.trial.cue === 'sum' && !this.circling && open && onPlus(point)
     if (
       previous &&

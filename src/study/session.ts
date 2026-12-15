@@ -167,7 +167,9 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('retry').textContent = task ? 'Restart task' : 'Retry'
     el('retry').hidden = el('skip').hidden = false
     el('recenter').hidden = !task
+    video.classList.toggle('setup', !task)
     if (task) {
+      open.length = closed.length = 0
       instruct('moon', bonus)
       moon(targets(task).start)
     } else {

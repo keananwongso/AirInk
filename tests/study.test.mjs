@@ -250,3 +250,55 @@ test('v3 requires explicit pinch, unknown on gaps, and independent Space trials'
   assert.equal(await request(body), 204)
   await request({ receipt }, 'DELETE')
 })
+
+test('review distinguishes a complete line from hover, broken ink and ink while pointing', () => {
+  const trial = completed(
+    tasks().find((t) => t.cue === 'line'),
+    0,
+  )
+  const { start, end } = targets(trial)
+  assert.equal(warning(trial), 'No ink')
+  Object.assign(trial.frames[1], start, { pinch: true })
+  Object.assign(trial.frames[2], end, { pinch: true })
+  assert.equal(warning(trial), '')
+  trial.cue = 'point'
+  assert.equal(warning(trial), 'Ink while pointing')
+  trial.cue = 'line'
+  trial.frames[2].gap = true
+  trial.frames[2].pinch = null
+  assert.equal(warning(trial), 'Very little ink')
+})
+
+test('Space ink breaks on loss and even on release and re-press between frames', () => {
+  const trial = completed(tasks(true)[0], 6)
+  trial.frames.length = 4
+  trial.frames[2].gap = true
+  trial.keys = [
+    [1, true],
+    [85, false],
+    [90, true],
+  ]
+  assert.equal(inkPath(trial).split('M').length - 1, 3)
+  assert.ok(!inkPath(trial).includes('L'))
+})
+
+test('equation needs an open plus visit and a loop around six', () => {
+  const a = new Attempt(tasks().at(-1), 5)
+  for (let t = 0; t <= 1000; t += 50) sample(a, t)
+  const frame = (t, x, y, pinch) => a.track(t, { x, y }, hand[8], hand, 1, pinch)
+  frame(1050, 415, 250, true)
+  assert.equal(a.circling, false)
+  frame(1100, 415, 250, false)
+  assert.equal(a.circling, true)
+  for (const [i, [x, y]] of [
+    [775, 165],
+    [860, 250],
+    [775, 335],
+    [690, 250],
+    [775, 165],
+  ].entries())
+    frame(1150 + i * 50, x, y, true)
+  assert.equal(warning(a.trial), 'Ink before the plus')
+  a.trial.frames.find((f) => f.ms === 150).pinch = false
+  assert.equal(warning(a.trial), '')
+})
