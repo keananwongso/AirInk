@@ -40,11 +40,8 @@ el('how').onclick = () =>
   ])
 el('privacy').onclick = el('details').onclick = () =>
   info('Your data', [
-    'Keanan Wongso runs this experiment to train and test Airink’s model for telling drawing from pointing.',
-    'Your browser tracks 21 points on your hand. Camera images stay on your device. The microphone stays off.',
-    'Only if you agree and share, Airink receives the selected tasks, relative hand coordinates, cursor paths and timing, including Space presses in the optional round. Movement patterns can be distinctive.',
-    'Keanan stores these records privately on Vercel in the US. No name or email is requested. Vercel may process standard request information such as your IP address.',
-    'There is no scheduled expiry. Keep your deletion link to remove your record. Deletion can’t reverse training already completed.',
+    'With your consent, we use your hand movements and timing to train Airink to tell drawing from pointing.',
+    'Video stays on your device. You can delete shared data with your private link.',
   ])
 el('close').onclick = () => dialog.close()
 el('agreement').textContent = consent.agreement
