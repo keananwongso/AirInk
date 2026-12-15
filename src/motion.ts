@@ -116,6 +116,7 @@ export class HandMotion {
     height: number,
     profile = defaults,
     wrist?: Point,
+    aim: Point = sample,
   ) {
     const { palm, t, gap } = sample
     const last = this.raw
@@ -163,7 +164,8 @@ export class HandMotion {
     this.raw = sample
     this.wrist = wrist
     this.pinch.next(gap, profile)
-    const filtered = this.filter.next(sample, t, smooth)
+    // Keep tracking checks and pen transitions on the original measurement.
+    const filtered = this.filter.next(aim, t, smooth)
     const origin = this.anchor ?? filtered
     this.cursor ??= { x: width / 2, y: height / 2 }
     const delta = distance(origin, filtered)

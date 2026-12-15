@@ -30,6 +30,12 @@ npm run build
 
 The static site is in `dist/`. For an optional Cloudflare Workers deployment, copy `wrangler.example.jsonc` to `wrangler.jsonc`, set your own Worker name and account ID, check `npx wrangler whoami`, then run `npm run deploy`. Keep your local config out of Git.
 
+### Compare pinch gestures locally
+
+With `npm run dev` running, open `/whiteboard.html?pinch=side` on the local server and choose **Air draw**. Keep pointing at one spot while you touch and lift your thumb, then verify three taps. **Tip** uses fingertip contact. **Side** uses the side of the index finger.
+
+Under **Side aim**, compare **Fingertip** (index tip), **Stabilized** (a blend of the tip and two index joints) and **Compensated** (subtracts the fingertip shift measured during calibration). Switch between them without recalibrating. Try two separate lines and the same word at the same camera angle. The comparison controls are development-only, and Side calibration lasts until you reload the page.
+
 ## Motion Lab
 
 MediaPipe estimates hand landmarks in the browser. Auto uses rules to decide when to leave ink. Choose **Air draw → Auto → Test Auto in Motion Lab** and hold Space during intended strokes to compare your timing with Auto. Export JSON before closing or retrying.

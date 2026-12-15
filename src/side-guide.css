@@ -1,0 +1,119 @@
+#sideGuide {
+  width: min(620px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #ffffffcf;
+  border-radius: 26px;
+  color: var(--ink);
+  background: #fffffff5;
+  box-shadow: 0 16px 80px #19191733;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#sideGuide::backdrop {
+  background: #20212052;
+  backdrop-filter: blur(5px);
+}
+#sideGuide .guide-heading,
+#sideGuide .guide-actions,
+#sideGuide li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#sideGuide .guide-heading {
+  position: relative;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+#sideGuide .guide-heading button {
+  position: absolute;
+  right: 0;
+  border-radius: 50%;
+  font-size: 25px;
+  font-weight: 400;
+}
+#sideGuide ol {
+  display: flex;
+  list-style: none;
+  padding: 4px;
+  border-radius: 30px;
+  background: #f1f1ed;
+  margin: 16px 0 22px;
+}
+#sideGuide li {
+  flex: 1;
+  gap: 6px;
+  padding: 10px 0;
+  font-size: clamp(12px, 3.3vw, 15px);
+  font-weight: 600;
+  color: #62635f;
+  border-radius: 24px;
+}
+#sideGuide li.complete { color: var(--accent) }
+#sideGuide li[aria-current] { background: var(--ink); color: white }
+#sideGuide h2 {
+  font: 450 clamp(30px, 6.8vw, 46px)/1.1 var(--serif);
+  letter-spacing: -.045em;
+  margin: 0;
+  text-wrap: balance;
+}
+#sideGuide p {
+  margin: 10px auto 20px;
+  max-width: 44ch;
+  min-height: 2.8em;
+  color: #464740;
+  font-size: clamp(16px, 3vw, 19px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#sideGuide .guide-camera { position: relative }
+#sideGuide #feed {
+  margin: auto;
+  width: min(100%, 42dvh * var(--aspect, 1.7778));
+  border-radius: 18px;
+  background: #272821;
+}
+#sideGuide video { aspect-ratio: var(--aspect, 1.7778) }
+#sideGuide #tip { width: 16px; height: 16px }
+#sideGuide #feed svg { filter: drop-shadow(0 1px 2px #0008) }
+#sideGuide #feed circle { r: 8px }
+#sideGuide #feed line { stroke-width: 8px }
+#sideGuide output {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8px 17px;
+  border-radius: 32px;
+  font-size: 16px;
+  font-weight: 650;
+  color: white;
+  background: var(--accent);
+  box-shadow: 0 1px 7px #0002;
+}
+#sideGuide output.waiting { color: var(--ink); background: white }
+#sideGuide .guide-actions {
+  margin-top: 16px;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#sideGuide .stop { color: #a73525 }
+#sideGuide .cancel { color: var(--accent) }
+@media (max-width: 500px) {
+  #sideGuide li { gap: 3px }
+  #sideGuide .guide-actions button { padding-inline: 5px; font-size: 13px }
+}
+@media (max-height: 620px) {
+  #sideGuide { padding-block: 10px }
+  #sideGuide ol { margin: 6px 0 10px }
+  #sideGuide h2 { font-size: 28px }
+  #sideGuide p { margin: 6px auto 10px; font-size: 16px; min-height: auto }
+  #sideGuide .guide-actions { margin-top: 4px }
+}

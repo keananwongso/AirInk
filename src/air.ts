@@ -3,6 +3,8 @@ import { motionHistory } from './motion-history.ts'
 import { AutoPen } from './auto.ts'
 import { motionLab } from './lab.ts'
 import { calibration } from './calibration.ts'
+import { sideGap } from './side-pinch.ts'
+import { pinchComparison } from './pinch-comparison.ts'
 import { HandMotion, defaults, cameraPoint, measure, type Point, type Profile } from './motion.ts'
 const el = (id: string) => document.getElementById(id)!
 const video = document.querySelector('video')!
@@ -21,8 +23,12 @@ export function airDraw(
   const auto = new AutoPen()
   const lab = motionLab()
   const testButton = el('testAuto') as HTMLButtonElement
-  type InputMode = 'space' | 'pinch' | 'auto'
+  type InputMode = 'space' | 'pinch' | 'side' | 'auto'
   let input: InputMode = 'space'
+  const comparison =
+    import.meta.env.DEV && new URLSearchParams(location.search).get('pinch') === 'side'
+      ? pinchComparison(mode, () => stop())
+      : undefined
   testButton.onclick = () => {
     lift()
     clearTimeout(timer)
@@ -51,7 +57,8 @@ export function airDraw(
         ? 'Release Space to advance. Hold Shift on release for another stroke.'
         : {
             auto: 'Pause for green, write, then pause to lift. Move your whole hand to reposition.',
-            pinch: 'Pinch to draw. Open to move.',
+            pinch: comparison?.prompt('pinch') ?? 'Pinch to draw. Open to move.',
+            side: comparison?.prompt('side') ?? '',
             space: 'Hold Space to draw. Release to move.',
           }[input]
   }
@@ -76,6 +83,12 @@ export function airDraw(
   })
   const btnCalibrate = el('calibrate') as HTMLButtonElement
   btnCalibrate.onclick = () => {
+    if (comparison && (input === 'side' || input === 'pinch')) {
+      history.finish()
+      comparison.restart(input)
+      mode(input)
+      return
+    }
     lift()
     clearTimeout(timer)
     lessons.start()
@@ -95,8 +108,10 @@ export function airDraw(
     el('cursor').classList.remove('ready')
     space = false
     el('tip').hidden = true
+    comparison?.hide()
   }
   function stop(message?: string) {
+    comparison?.closeGuide()
     history.finish()
     lab.close()
     lessons.close()
@@ -143,12 +158,12 @@ export function airDraw(
     const aspect = video.videoWidth / video.videoHeight
     const measurement = measure(hand, aspect, t)
     const wrist = cameraPoint(hand[0], aspect)
+    clearTimeout(timer)
+    timer = window.setTimeout(lost, 240)
     if (lab.active) {
       const obs = lab.frame(measurement, wrist)
       if (obs) history.add(measurement, hand, aspect, obs)
       else history.gap()
-      clearTimeout(timer)
-      timer = window.setTimeout(lost, 240)
       return
     }
     const dot = el('tip')
@@ -159,9 +174,24 @@ export function airDraw(
       const obs = lessons.sample(measurement.palm >= 18 ? measurement : undefined)
       if (obs) history.add(measurement, hand, aspect, obs)
       else history.gap()
-      clearTimeout(timer)
-      timer = window.setTimeout(lost, 240)
       return
+    }
+    let activeProfile = profile
+    if (comparison && (input === 'side' || input === 'pinch')) {
+      if (input === 'side') {
+        const gap = sideGap(hand, aspect, measurement.palm)
+        if (gap === undefined) {
+          lost()
+          return
+        }
+        measurement.gap = gap
+      }
+      const result = comparison.frame(input, hand, aspect, measurement, profile)
+      if (typeof result === 'string') {
+        status(result)
+        return
+      }
+      activeProfile = result
     }
     const p = motion.frame(
       measurement,
@@ -169,8 +199,9 @@ export function airDraw(
       smoothing(),
       innerWidth,
       innerHeight,
-      profile,
+      activeProfile,
       input === 'auto' ? wrist : undefined,
+      input === 'side' ? comparison?.point(measurement, hand, aspect) : undefined,
     )
     if (!p) {
       lost()
@@ -178,7 +209,7 @@ export function airDraw(
     }
     const settings = {
       tool: tool(),
-      profile,
+      profile: activeProfile,
       strength: smoothing(),
       gain: +gain.value,
       point: p,
@@ -205,35 +236,35 @@ export function airDraw(
       })
       status(available ? auto.state : 'Select pen or marker')
     } else {
-      const down = input === 'pinch' ? motion.pinch.down : space
+      const pinch = input !== 'space'
+      const down = pinch ? motion.pinch.down : space
       if (!down) blocked = false
       const result = manual(p, down && !blocked)
       history.add(measurement, hand, aspect, {
         ...settings,
-        mode: input === 'pinch' ? 'Pinch' : 'Space',
+        mode: input === 'side' ? 'Side pinch · ' + comparison?.method : pinch ? 'Pinch' : 'Space',
         ...result,
         space: input === 'space' ? space : undefined,
-        state:
-          input === 'pinch'
-            ? motion.pinch.down
-              ? 'Closed'
-              : motion.pinch.armed
-                ? 'Open'
-                : 'Unarmed'
-            : space
-              ? 'Pressed'
-              : 'Released',
+        state: pinch
+          ? motion.pinch.down
+            ? 'Closed'
+            : motion.pinch.armed
+              ? 'Open'
+              : 'Unarmed'
+          : space
+            ? 'Pressed'
+            : 'Released',
       })
       status(
         down && !blocked
           ? 'Drawing'
-          : input === 'pinch' && !motion.pinch.armed
+          : pinch && !motion.pinch.armed
             ? 'Open your fingers'
-            : 'Hand tracked',
+            : input === 'side'
+              ? 'Pen up'
+              : 'Hand tracked',
       )
     }
-    clearTimeout(timer)
-    timer = window.setTimeout(lost, 240)
   }
   video.onloadedmetadata = () => {
     el('feed').style.setProperty('--aspect', String(video.videoWidth / video.videoHeight))
@@ -250,6 +281,7 @@ export function airDraw(
       ready: () => {
         testButton.disabled = btnCalibrate.disabled = false
         status('Show your hand')
+        if (input === 'side') comparison?.openGuide()
       },
       track,
       error: stop,
@@ -289,6 +321,7 @@ export function airDraw(
     lift()
     input = next
     for (const id of ['space', 'pinch', 'auto']) el(id).setAttribute('aria-pressed', String(id === next))
+    comparison?.setSide(next === 'side', !!stopCamera && !btnCalibrate.disabled)
     testButton.hidden = input !== 'auto'
     instructions()
   }
@@ -309,7 +342,7 @@ export function airDraw(
     writing = localStorage.getItem('airScale') !== 'sketch'
   } catch {}
   scaleMode(writing)
-  mode(usePinch ? 'pinch' : 'space')
+  mode(comparison ? 'side' : usePinch ? 'pinch' : 'space')
   el('space').onclick = () => mode('space')
   el('pinch').onclick = () => mode('pinch')
   el('auto').onclick = () => mode('auto')
