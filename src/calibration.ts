@@ -41,7 +41,7 @@ function practiceTrace(pinch: boolean, profile: Profile, strength: number) {
     }
     const down = pinch ? motion.pinch.down : frame.space
     if (down) {
-      if (!writing) ink.push({ kind: 'pen', points: [], color: '#ff916a', width: 2 })
+      if (!writing) ink.push({ kind: 'pen', points: [], color: '#ed4430', width: 2 })
       ink.at(-1)!.points.push(point)
     }
     writing = down
@@ -358,7 +358,7 @@ export function calibration(apply: (settings: Settings) => boolean) {
         ? ''
         : 'linear-gradient(to right,#e8714b ' +
           pct(profile.close) +
-          ',#52525a ' +
+          ',#dcdcd7 ' +
           pct(profile.close) +
           ' ' +
           pct(profile.release) +

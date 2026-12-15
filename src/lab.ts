@@ -59,8 +59,8 @@ function pane(id: string, color: string) {
 }
 
 export function motionLab() {
-  const ref = pane('reference', '#65e6ce'),
-    guess = pane('predicted', '#ff916a')
+  const ref = pane('reference', '#008568'),
+    guess = pane('predicted', '#ed4430')
   const guide = el('labGuide') as HTMLInputElement
   guide.onchange = () => {
     ref.guide(guide.checked)

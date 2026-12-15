@@ -37,6 +37,7 @@ import {
   hit,
   loadImage,
   paint,
+  chalk,
   transform,
   type Ink,
   type Scene,
@@ -156,7 +157,7 @@ const tools = {
 } as const
 type Tool = keyof typeof tools
 let tool: Tool = 'pen',
-  color = '#ff714a',
+  color = '#191917',
   width = 3,
   selected = -1
 let undo: Scene[] = [],
@@ -222,13 +223,13 @@ function options(
 options(
   'colors',
   {
-    Chalk: '#f7f5f2',
-    Coral: '#ff714a',
-    Gold: '#ffca54',
-    Mint: '#56d7a0',
-    Blue: '#639aff',
-    Violet: '#b68bfd',
-    Black: '#09090c',
+    Black: '#191917',
+    Coral: '#ff4636',
+    Gold: '#ffbf00',
+    Mint: '#009a73',
+    Blue: '#3061ff',
+    Violet: '#8c55e9',
+    Chalk: chalk,
   },
   color,
   (v) => (color = v),
@@ -268,10 +269,10 @@ function render() {
   const item = board.items[selected]
   if (item) {
     const b = bounds(item)
-    ctx.strokeStyle = '#ff815d'
+    ctx.strokeStyle = '#3061ff'
     ctx.lineWidth = 1.5 / zoom
     ctx.strokeRect(b.x, b.y, b.w, b.h)
-    ctx.fillStyle = '#ff815d'
+    ctx.fillStyle = '#3061ff'
     ctx.fillRect(b.x + b.w - 5 / zoom, b.y + b.h - 5 / zoom, 10 / zoom, 10 / zoom)
   }
   const step = (24 * zoom) / 2 ** Math.floor(Math.log2(zoom) + 0.5)
@@ -609,7 +610,7 @@ async function output(copy: boolean) {
     image.width = Math.ceil((b.w + 32) * scale)
     image.height = Math.ceil((b.h + 32) * scale)
     const c = image.getContext('2d')!
-    c.fillStyle = '#161619'
+    c.fillStyle = '#ffffff'
     c.fillRect(0, 0, image.width, image.height)
     c.scale(scale, scale)
     c.translate(16 - b.x, 16 - b.y)

@@ -1,4 +1,5 @@
 import { distance, pointBounds, type Point } from './motion.ts'
+export const chalk = '#f7f5f2'
 export type Ink = {
   kind: 'pen' | 'marker' | 'arrow' | 'box' | 'text'
   points: Point[]
@@ -90,7 +91,15 @@ export function paint(ctx: CanvasRenderingContext2D, items: Scene) {
     if (item.kind === 'image') {
       const img = bitmaps.get(item.file)
       if (img) ctx.drawImage(img, item.x, item.y, item.w, item.h)
-    } else if (item.kind === 'text') {
+      continue
+    }
+    // Retain the original ink and give chalk a visible edge on white paper.
+    if (item.color === chalk) {
+      ctx.save()
+      ctx.shadowColor = '#191917cc'
+      ctx.shadowBlur = 3
+    }
+    if (item.kind === 'text') {
       ctx.textBaseline = 'top'
       ctx.font = font(item)
       ctx.fillStyle = item.color
@@ -102,6 +111,7 @@ export function paint(ctx: CanvasRenderingContext2D, items: Scene) {
       ctx.stroke(path(item))
       ctx.globalAlpha = 1
     }
+    if (item.color === chalk) ctx.restore()
   }
 }
 export function transform(item: Item, origin: Point, delta: Point, scale: number): Item {

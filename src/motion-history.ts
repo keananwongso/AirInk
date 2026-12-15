@@ -180,38 +180,38 @@ export function motionHistory(lift: () => void, notify: (message: string) => voi
     const bar = strip.getContext('2d')!
     const step = strip.width / frames.length
     bar.clearRect(0, 0, strip.width, strip.height)
-    for (let i = a; i <= b; i++) line(i, '#286b76', 20)
+    for (let i = a; i <= b; i++) line(i, '#c6edfc', 20)
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i]
       const color =
         f.correction === true
-          ? '#71e6ad'
+          ? '#008568'
           : f.correction === false
-            ? '#d39aff'
+            ? '#7940bc'
             : f.pen
-              ? '#ff844f'
+              ? '#ed4430'
               : '#787985'
-      bar.fillStyle = f.pen ? '#ff844f' : '#787985'
+      bar.fillStyle = f.pen ? '#ed4430' : '#787985'
       bar.fillRect(i * step, 3, step + 0.5, 16)
       if (f.correction !== null) {
         bar.fillStyle = color
         bar.fillRect(i * step, 23, step + 0.5, 14)
       }
       if (f.breakBefore && i > 0) {
-        bar.fillStyle = '#101115'
+        bar.fillStyle = '#c3c4c5'
         bar.fillRect(i * step, 0, 2, strip.height)
       }
       if (f.pen && !frames[i - 1]?.pen) dot(i, color, 4)
       else line(i, color, f.pen || f.correction !== null ? 5 : 2)
     }
-    bar.fillStyle = '#58f7ff40'
+    bar.fillStyle = '#009fdd40'
     bar.fillRect(a * step, 0, (b - a + 1) * step, strip.height)
-    bar.fillStyle = '#58f7ff'
+    bar.fillStyle = '#009fdd'
     bar.fillRect(a * step, 0, 3, strip.height)
-    bar.fillStyle = 'white'
+    bar.fillStyle = '#191917'
     bar.fillRect((b + 1) * step - 3, 0, 3, strip.height)
-    dot(a, '#58f7ff', 10)
-    dot(b, 'white', 8)
+    dot(a, '#009fdd', 10)
+    dot(b, '#191917', 8)
     el('frameInfo').textContent =
       selected.tool +
       ' · ' +
