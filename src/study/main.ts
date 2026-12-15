@@ -21,12 +21,14 @@ function show(id: string) {
   heading.focus({ preventScroll: true })
   window.scrollTo(0, 0)
 }
-function info(title: string, text: string[]) {
+function info(title: string, text: [string, string][]) {
   el('modal-title').textContent = title
   el('info').replaceChildren(
-    ...text.map((line) => {
+    ...text.map(([lead, detail]) => {
       const p = document.createElement('p')
-      p.textContent = line
+      const strong = document.createElement('strong')
+      strong.textContent = lead
+      p.append(strong, ' ', detail)
       return p
     }),
   )
@@ -34,14 +36,18 @@ function info(title: string, text: string[]) {
 }
 el('how').onclick = () =>
   info('How it works', [
-    'Sit in front of a webcam and move one index finger. A blue dot follows your fingertip. Practice is just for you.',
-    'Hold the blue dot on the moon to start each task. When the moon disappears, point or draw as directed. Ink appears during review.',
-    'Review your paths afterwards. If you have a keyboard, you can add three tasks using Space to mark exactly when you meant to draw.',
+    ['Raise one finger.', 'A blue dot follows your fingertip.'],
+    ['Hold the dot on the moon.', 'When it disappears, follow the new instruction.'],
+    ['Point or draw.', 'You’ll see your paths at the end. The extra Space round is optional.'],
+    ['Choose what to share.', 'You can discard everything.'],
   ])
 el('privacy').onclick = el('details').onclick = () =>
   info('Your data', [
-    'With your consent, we use your hand movements and timing to train Airink to tell drawing from pointing.',
-    'Video stays on your device. You can delete shared data with your private link.',
+    [
+      'Sharing is optional.',
+      'With your consent, we use your hand movements and timing to train Airink to tell drawing from pointing.',
+    ],
+    ['Video stays on your device.', 'You can delete shared data with your private link.'],
   ])
 el('close').onclick = () => dialog.close()
 el('agreement').textContent = consent.agreement
@@ -52,7 +58,7 @@ el('extra').onclick = () =>
   message(
     'Optional · about 30 seconds',
     'Mark your strokes.',
-    'Use your other hand to hold Space only when you mean to draw. Release it while pointing or moving between strokes. This gives us a timing reference.',
+    'Hold Space to draw. Release it to point or move between strokes.',
     [
       ['Start Space round', () => begin(true)],
       ['Back to review', review],

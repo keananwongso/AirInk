@@ -5,16 +5,10 @@ import { relativeLandmarks } from '../recording.ts'
 export const plane = { width: 1000, height: 500 }
 export const gain = 4
 export const strength = 0.75
-export const prompts = {
-  point: ['Point to the star.', 'Show someone where the star is with your finger.'],
-  line: ['Draw a line to the star.', 'Imagine your finger is a pen. Make one straight stroke.'],
-  digits: ['Write 12 in the air.', 'Write the 1 and the 2 side by side with your fingertip.'],
-  sum: ['Point to the plus sign.', 'Move the blue dot onto the highlighted +.'],
-}
 export const plus = { x: 415, y: 250 }
 export const six = { x: 775, y: 250 }
 export const onPlus = (point: Point) => distance(point, plus) <= 75
-export type Cue = keyof typeof prompts
+export type Cue = 'point' | 'line' | 'digits' | 'sum'
 export type Route = 'across' | 'diagonal' | 'free'
 export type Task = { cue: Cue; route: Route; reverse: boolean; bonus: boolean }
 export function tasks(bonus = false): Task[] {

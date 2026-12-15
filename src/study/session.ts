@@ -5,7 +5,6 @@ import {
   gain,
   plane,
   plus,
-  prompts,
   six,
   strength,
   targets,
@@ -31,17 +30,50 @@ function moon(start: Point) {
   ring.style.strokeDashoffset = '1'
 }
 
+// Only fixed study copy goes into the prompt markup.
+const prompts = {
+  moon: [
+    '<strong>Hold</strong> on the <mark>moon</mark>.',
+    'Keep the <strong class="blue">blue dot</strong> on the moon until the ring fills.',
+  ],
+  point: [
+    '<strong>Point</strong> to the <mark>star</mark>.',
+    'Show someone where the star is. <strong>Stop there.</strong>',
+  ],
+  line: [
+    '<strong>Draw a line</strong> to the <mark>star</mark>.',
+    'Use your fingertip like a pen. Make <strong>one straight stroke</strong>.',
+  ],
+  digits: [
+    '<strong>Write</strong> <mark>12</mark> in the air.',
+    'Write <strong>1</strong> and then <strong>2</strong> side by side.',
+  ],
+  sum: [
+    '<strong>Point</strong> to the <mark>+</mark>.',
+    'Move the <strong class="blue">blue dot</strong> onto the plus sign.',
+  ],
+  circle: [
+    '<strong>Circle</strong> the <mark>6</mark>.',
+    'Trace <strong>one loop</strong> around the highlighted number.',
+  ],
+}
+function instruct(action: keyof typeof prompts, bonus = false) {
+  const [title, hint] = prompts[action]
+  el('prompt').dataset.action = action
+  el('prompt').innerHTML = title
+  el('hint').innerHTML = hint
+  if (bonus) {
+    const key = document.createElement('strong')
+    key.textContent =
+      action === 'point' || action === 'sum' ? ' Keep Space up.' : ' Hold Space while drawing.'
+    el('hint').append(key)
+  }
+}
+
 function gesture(attempt: Attempt) {
   const { trial, circling } = attempt
   const { end } = targets(trial)
-  const [title, hint] = circling
-    ? ['Circle the 6.', 'Trace one circle around the 6 with your fingertip.']
-    : prompts[trial.cue]
-  const draw = trial.cue === 'digits' || trial.cue === 'line' || circling
-  el('prompt').textContent = title
-  el('hint').textContent = trial.bonus
-    ? hint + (draw ? ' Hold Space while drawing.' : ' Leave Space released.')
-    : hint
+  instruct(circling ? 'circle' : trial.cue, trial.bonus)
   ring.setAttribute('visibility', 'hidden')
   const symbols = el('symbols')
   symbols.replaceChildren()
@@ -108,9 +140,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
       ? (bonus ? 'Space round' : 'Gesture') + ' ' + (index + 1) + ' of ' + queue.length
       : 'Practice'
     el('count').textContent = task ? 'Get ready' : '1 of 2'
-    el('prompt').textContent = 'Move to the moon.'
-    el('hint').textContent =
-      'Use your fingertip to hold the blue dot on the moon until the ring fills.'
+    instruct('moon')
     el('skip').textContent = task ? 'Skip task' : 'Skip practice'
     el('retry').hidden = !task
     el('skip').hidden = false
