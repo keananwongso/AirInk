@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171719" />
+    <title>Airink — Whiteboard</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas
+      id="board"
+      aria-label="Whiteboard. Paste an image, drop a file, or draw here."
+      tabindex="0"
+    ></canvas>
+    <div id="empty" hidden>
+      <svg
+        width="208"
+        height="132"
+        viewBox="0 0 208 132"
+        fill="none"
+        aria-hidden="true"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <g stroke="currentColor" stroke-width="2.6">
+          <path d="M44 33 32 29m19-5-6-10m18 8 1-9" />
+          <g transform="rotate(-11 96 67)">
+            <rect
+              x="61"
+              y="30"
+              width="87"
+              height="71"
+              rx="9"
+              transform="rotate(19 105 65)"
+              fill="var(--bg)"
+              stroke-width="2"
+              opacity=".55"
+            />
+            <rect x="52" y="29" width="87" height="71" rx="9" fill="var(--bg)" />
+            <circle cx="77" cy="50" r="7" fill="var(--accent)" stroke="none" />
+            <path d="m52 83 21-17q4-3 8 1l9 10 22-23q4-4 8 0l19 22M90 77l7 7" />
+          </g>
+        </g>
+        <path
+          d="M22 104c28-22 57-24 38-10s-40 25-13 18c30-8 61-21 85-18"
+          stroke="var(--accent)"
+          stroke-width="4"
+        />
+        <g transform="translate(132 94) rotate(35)" stroke="var(--bg)" stroke-width="3">
+          <path d="M-8-60q0-6 6-6h4q6 0 6 6v49L0 3l-8-14Z" fill="var(--accent)" />
+          <path d="M-8-53H8M-8-12H8" />
+        </g>
+      </svg>
+      <h1>Paste an image or start drawing</h1>
+      <p>
+        <kbd class="mod">⌘</kbd> <kbd>V</kbd> to paste, drop a file, or
+        <button id="browse">browse</button>
+      </p>
+    </div>
+    <header>
+      <div class="bar title">
+        <img src="/logo.svg" width="32" height="32" alt="" /><strong>Airink</strong><i></i>
+        <button id="boards" popovertarget="library" title="Boards">
+          <span id="name">My first board</span><b data-lucide="chevron-down"></b>
+        </button>
+      </div>
+      <div class="bar tools" role="group" aria-label="Drawing tools" id="tools"></div>
+      <div class="actions">
+        <button class="bar" id="export" popovertarget="sharing" title="Export board">
+          <b data-lucide="download"></b>
+        </button>
+        <button aria-label="Air draw" id="camera" class="primary" aria-pressed="false">
+          <b data-lucide="video"></b><span>Air draw</span>
+        </button>
+      </div>
+    </header>
+    <div class="bar palette" id="palette" role="group" aria-label="Pen settings">
+      <div id="colors"></div>
+      <i></i>
+      <div id="widths"></div>
+      <i></i>
+      <button id="steady" popovertarget="settings" title="Stroke stabilization">
+        <b data-lucide="spline"></b><span id="level">60%</span>
+      </button>
+    </div>
+    <div class="info">
+      <button class="bar" id="help" title="Help and keyboard shortcuts" popovertarget="guide">
+        <b data-lucide="circle-help"></b>
+      </button>
+      <span id="save" role="status"></span>
+    </div>
+    <div class="bar zoom">
+      <button id="out" title="Zoom out"><b data-lucide="minus"></b></button>
+      <button id="percent" title="Reset zoom">100%</button>
+      <button id="in" title="Zoom in"><b data-lucide="plus"></b></button><i></i>
+      <button id="fit" title="Fit everything (F)"><b data-lucide="maximize"></b></button>
+    </div>
+    <div popover id="library">
+      <h2>Boards</h2>
+      <div id="list"></div>
+      <button id="motionMenu"><b data-lucide="spline"></b>Motion history</button>
+      <button id="new"><b data-lucide="plus"></b>New board</button>
+      <hr />
+      <button id="clear"><b data-lucide="eraser"></b>Clear ink</button>
+      <button id="reset"><b data-lucide="trash-2"></b>Clear board</button>
+    </div>
+    <div popover id="sharing">
+      <button id="copy"><b data-lucide="copy"></b>Copy as image</button>
+      <button id="download"><b data-lucide="download"></b>Save PNG</button>
+    </div>
+    <div popover id="settings">
+      <label for="smoothing">Stabilization <output id="strength"></output></label>
+      <input type="range" id="smoothing" value="60" step="5" />
+      <small>Higher values smooth out shaky lines and add a little delay.</small>
+    </div>
+    <div popover id="guide">
+      <h2>Quick guide</h2>
+      <p>
+        Paste or drop a screenshot. Draw directly over it. Use Select to move or resize it and Delete to
+        remove it.
+      </p>
+      <p>
+        Turn on Air draw, rest your elbow, and point. Hold Space to write or switch to Pinch. Option /
+        Alt + click to place the pen. Press C to recenter your hand.
+      </p>
+      <p>
+        Auto is experimental. Pause until Ready, then write or draw a straight line. Pause to lift.
+        Move your whole hand slowly to reposition. Choose Test Auto to compare with Space.
+      </p>
+      <p>
+        Letter guide straightens near-vertical stems and aligns nearby letters on pen lift. Use it with
+        Air draw, Write and the pen. Leave it off for diagrams and equations.
+      </p>
+      <p>
+        With Space and the pen, try Write in place. Write a letter, release Space and return your finger
+        to the same spot. The dot advances and still follows you vertically. Hold Shift as you release
+        Space for another stroke on the same letter. Esc frees the dot.
+      </p>
+      <hr />
+      <p><kbd>V</kbd> Select　<kbd>H</kbd> Pan　<kbd>P</kbd> Pen　<kbd>E</kbd> Erase</p>
+      <p><kbd>F</kbd> Fit all　<kbd>⌘/Ctrl Z</kbd> Undo　<kbd>⇧ Z</kbd> with ⌘/Ctrl to redo</p>
+      <small>Scroll to pan. Pinch or Ctrl + scroll to zoom. Boards are saved in this browser.</small>
+    </div>
+    <section class="bar" id="air" hidden>
+      <div class="row">
+        <strong id="tracking" role="status">Starting camera…</strong
+        ><span id="historyIndicator" title="Saving motion locally" hidden>●</span>
+        <button id="fold" title="Toggle preview"><b data-lucide="chevrons-down-up"></b></button>
+        <button id="stop" title="Stop camera"><b data-lucide="x"></b></button>
+      </div>
+      <div id="preview">
+        <div id="feed">
+          <video autoplay playsinline muted></video>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="row capture">
+          <label title="Keep the latest 40 clips in this browser"
+            ><input id="saveMotion" type="checkbox" />Save motion</label
+          >
+          <button id="reviewMotion">Review</button>
+        </div>
+        <button id="calibrate"><b data-lucide="spline"></b>Calibrate hand</button>
+        <div class="modes">
+          <button id="space" aria-pressed="true">Space</button
+          ><button id="pinch" aria-pressed="false">Pinch</button>
+          <button id="auto" aria-pressed="false" title="Experimental automatic ink">Auto</button>
+        </div>
+        <p id="prompt">Aim the cyan dot. Hold Space to draw, release to move.</p>
+        <button id="testAuto" hidden>Test Auto in Motion Lab</button>
+        <p id="place">Option / Alt + click to place the pen.</p>
+        <div class="modes" aria-label="Motion scale" role="group">
+          <button id="write" aria-pressed="true">Write</button>
+          <button id="sketch" aria-pressed="false">Sketch</button>
+        </div>
+        <label class="guideSwitch" id="placeSwitch" title="Advance the pen after each letter with Space">
+          <input id="inPlace" type="checkbox" /> Write in place
+        </label>
+        <label
+          class="guideSwitch"
+          id="guideSwitch"
+          title="For handwriting. Align nearby letters and straighten stems on pen lift."
+        >
+          <input id="letterGuide" type="checkbox" /> Letter guide
+        </label>
+        <label for="gain">Sensitivity <output id="amount"></output></label>
+        <input type="range" min="0.25" max="3" step="0.05" value="1" id="gain" />
+        <button id="center"><b data-lucide="locate-fixed"></b>Recenter hand <kbd>C</kbd></button>
+        <small>Video stays on this device</small>
+      </div>
+    </section>
+    <dialog id="motionHistory" aria-labelledby="historyTitle">
+      <div class="row">
+        <h2 id="historyTitle">Motion history</h2>
+        <button id="closeMotion" aria-label="Close motion history"><b data-lucide="x"></b></button>
+      </div>
+      <label class="capture"
+        ><input type="checkbox" id="rememberMotion" />Save hand motion in this browser</label
+      >
+      <small
+        >Keep the latest 40 clips, up to a minute each, across Air draw, calibration and Motion Lab.
+        Includes hand landmarks, cursor paths and pen decisions. No video, screenshots or uploads. Review
+        pauses recording.</small
+      >
+      <p id="emptyHistory">No clips yet. Turn on Save motion and use Air draw.</p>
+      <div id="reviewClip" hidden>
+        <select aria-label="Motion clip" id="clipList"></select>
+        <div class="legend">
+          <span>Ink</span><span>Hover</span><span>Should draw</span><span>Should hover</span>
+        </div>
+        <canvas
+          id="trajectory"
+          width="1200"
+          height="375"
+          aria-label="Recorded paths. Click near a mistake or use the time controls below."
+        ></canvas>
+        <canvas
+          id="timeStrip"
+          width="1200"
+          height="42"
+          aria-label="Ink and hover by frame above, corrections below. Drag or use Start and End."
+        ></canvas>
+        <small
+          >Click the path or drag across the timeline. The top row shows the pen, the bottom row shows
+          your labels.</small
+        >
+        <div class="row endpoints"><span id="rangeText"></span><span id="frameInfo"></span></div>
+        <label>Start<input type="range" min="0" id="sliceStart" /></label>
+        <label>End<input type="range" min="0" id="sliceEnd" /></label>
+        <div class="row corrections">
+          <button id="markDraw">Should draw</button>
+          <button id="markHover">Should hover</button>
+          <button id="unmark">Clear label</button>
+        </div>
+        <small id="marked"></small>
+        <hr />
+        <div class="row historyActions">
+          <button id="downloadClip">Export clip</button><button id="downloadClips">Export all</button>
+          <button id="removeClip">Delete clip</button><button id="removeClips">Delete all</button>
+        </div>
+      </div>
+      <small id="reviewStatus" role="status"></small>
+    </dialog>
+    <dialog id="lab" aria-labelledby="labTitle">
+      <div class="row">
+        <h2 id="labTitle">Motion Lab</h2>
+        <button id="leaveLab" aria-label="Close Motion Lab"><b data-lucide="x"></b></button>
+      </div>
+      <p>
+        Space labels the top panel. Toggle Letter guide to compare the same strokes with and without
+        alignment. Scores use your original timing.
+      </p>
+      <label for="task"
+        >Exercise
+        <select id="task"></select
+      ></label>
+      <p id="exercise"></p>
+      <div class="row sampleHead">
+        <strong id="referenceTitle">Space · Your reference</strong>
+        <label class="guideSwitch"><input id="labGuide" type="checkbox" /> Letter guide</label>
+      </div>
+      <div class="labPad">
+        <canvas id="reference" width="1000" height="280" aria-label="Space-labelled strokes"></canvas>
+        <div class="air-cursor" hidden></div>
+      </div>
+      <strong>Auto · Estimated ink</strong>
+      <div class="labPad">
+        <canvas id="predicted" width="1000" height="280" aria-label="Estimated strokes"></canvas>
+        <div class="air-cursor" hidden></div>
+      </div>
+      <small id="labNotice" hidden>Motion history is on. Test movements are saved locally.</small>
+      <p role="status" id="labStatus"></p>
+      <div class="row">
+        <button id="trace" disabled>Export JSON</button
+        ><button id="record" class="primary">Start test</button>
+      </div>
+      <small
+        >Frame scores compare Auto to Space. Export before retrying or closing for the lab JSON. Only
+        timing, motion and labels are included.</small
+      >
+    </dialog>
+    <dialog id="training" aria-labelledby="lesson">
+      <div class="row">
+        <strong id="stage"></strong>
+        <button id="quit" title="Close calibration"><b data-lucide="x"></b></button>
+      </div>
+      <h2 id="lesson"></h2>
+      <p id="instruction"></p>
+      <div id="sampleView">
+        <div id="mirror"></div>
+        <div id="measurements">
+          <strong id="signal" role="status"></strong>
+          <div id="meter"><b></b></div>
+          <div class="ends"><small>Pinched</small><small>Open</small></div>
+          <p id="count"></p>
+          <progress id="progress" max="1" value="0"></progress>
+        </div>
+      </div>
+      <div id="practice" hidden>
+        <div class="modes">
+          <button id="tryPinch" aria-pressed="true">Pinch</button>
+          <button id="trySpace" aria-pressed="false">Space</button>
+        </div>
+        <div id="pad">
+          <canvas id="scratch" width="1000" height="340" aria-label="Practice strokes"></canvas>
+          <div id="practiceCursor" class="air-cursor" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+      <div id="compare" hidden>
+        <div id="trials"></div>
+        <label for="size">Approximate letter height <output id="height"></output></label>
+        <input id="size" type="range" min="20" max="120" step="5" value="45" />
+        <canvas
+          id="actual"
+          width="1000"
+          height="310"
+          aria-label="Selected handwriting size on board"
+        ></canvas>
+      </div>
+      <small id="motionNotice" hidden
+        >Motion history is on. Calibration movements are saved locally.</small
+      >
+      <p id="feedback" role="status"></p>
+      <div id="navigation">
+        <button id="retry">Retry</button>
+        <button id="skip">Skip</button>
+        <button id="next" class="primary">Start</button>
+      </div>
+      <small id="privacy"
+        >Only hand measurements and your practice strokes are used. Everything stays in this
+        browser.</small
+      >
+    </dialog>
+    <div id="cursor" class="air-cursor" aria-hidden="true" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <input hidden id="files" type="file" accept="image/*" multiple />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

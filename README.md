@@ -1,6 +1,6 @@
 # Airink
 
-[Open the whiteboard](https://airink.keananwongso.com/) · [Try the one-minute study](https://airink.keananwongso.com/study)
+[Try the one-minute study](https://airink.keananwongso.com/) · [Open the whiteboard](https://airink.keananwongso.com/whiteboard)
 
 Paste a screenshot and draw over it with your webcam, mouse or touch screen. Airink tracks your index finger and shows a cyan dot where the next stroke will start.
 
@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. Camera access requires localhost or HTTPS. The first development run or build downloads the [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) model from Google and verifies its SHA-256 checksum. Airink serves the model from the same origin as the app.
+Open the localhost URL printed by Vite for the study or append `/whiteboard` for the board. Camera access requires localhost or HTTPS. The first development run or build downloads the [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) model from Google and verifies its SHA-256 checksum. Airink serves the model from the same origin as the app.
 
 ```sh
 npm test
@@ -44,7 +44,7 @@ The app processes video on your device and stores boards in your browser. **Save
 
 ## One-minute study
 
-Send participants [the study link](https://airink.keananwongso.com/study). Each visitor practices with a fingertip dot, points and draws over the same two routes, writes 12 and corrects an equation. Three extra tasks with Space are optional. Review opens with the camera off. Visitors can exclude paths or discard everything. Practice and unfinished attempts are excluded. Changing the selection clears consent.
+Send participants [the study link](https://airink.keananwongso.com/). Each visitor practices with a fingertip dot, points and draws over the same two routes, writes 12 and corrects an equation. Three extra tasks with Space are optional. Review opens with the camera off. Visitors can exclude paths or discard everything. Practice and unfinished attempts are excluded. Changing the selection clears consent.
 
 The browser only sends motion after an explicit agreement and a separate share action. The private Vercel Blob store is connected to production only. The Vercel project owner can inspect JSON under **Storage → airink-study → sessions**. There is no public read route. Vite and static deployments only run the exercises. They cannot accept submissions. To host your own study, update the privacy copy and preview URL for your project and connect a private Blob store to Vercel production. Change the version in `src/study/consent.json` when changing the terms.
 

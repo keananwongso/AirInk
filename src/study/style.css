@@ -106,10 +106,9 @@ dialog form button { width: 40px; height: 40px; font-size: 26px }
 dialog .primary { margin-top: 8px }
 @media (max-width: 630px) {
   header { height: 72px; font-size: 13px }
-  nav { gap: 18px }
   .wordmark { font-size: 13px; gap: 6px }
   .wordmark svg { width: 28px }
-  .board { display: none }
+  nav { gap: clamp(10px, 3.4vw, 18px) }
   .page { min-height: calc(100svh - 72px); padding: 20px 0 44px }
   #intro h1 { font-size: clamp(44px, 13.5vw, 66px) }
   #art { margin-bottom: 42px }
@@ -124,6 +123,15 @@ dialog .primary { margin-top: 8px }
   .actions { gap: 12px }
   .primary, .secondary { padding: 12px 20px; font-size: 15px }
   dialog { padding: 25px }
+}
+@media (max-width: 435px) {
+  header { padding-inline: 14px }
+  nav { font-size: 12px; gap: 12px }
+  nav span { margin-left: 0; font-size: 14px }
+  .wordmark { font-size: 12px; letter-spacing: .14em; gap: 4px }
+}
+@media (max-width: 370px) {
+  .wordmark { font-size: 0; gap: 0 }
 }
 @media (max-height: 750px) and (min-width: 631px) {
   header { height: 68px }

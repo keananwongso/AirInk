@@ -77,8 +77,8 @@ function message(tag: string, title: string, body: string, choices: Choice[]) {
   )
   show('message')
 }
-const home: Choice = ['Back to start', () => location.replace('/study/')]
-const board: Choice = ['Try the whiteboard ↗', () => location.assign('/')]
+const home: Choice = ['Back to start', () => location.replace('/')]
+const board: Choice = ['Try the whiteboard ↗', () => location.assign('/whiteboard')]
 function begin(bonus: boolean) {
   show('live')
   runSession(bonus, (trials, error) => {
@@ -179,7 +179,7 @@ el('discard').onclick = discard
 
 // The secret stays in the URL fragment and the request body, never a query or storage path.
 function showReceipt() {
-  link.value = location.origin + '/study/#delete=' + receipt
+  link.value = location.origin + '/#delete=' + receipt
   el('receipt').hidden = false
   el('copy').textContent = 'Copy'
 }
@@ -218,7 +218,7 @@ async function remove() {
   try {
     await request('DELETE')
     clear()
-    history.replaceState(null, '', '/study/')
+    history.replaceState(null, '', '/')
     link.value = receipt = ''
     message(
       'Private link',
