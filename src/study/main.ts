@@ -16,6 +16,8 @@ let receipt = ''
 const demo = gestureDemo()
 function show(id: string) {
   demo(id === 'setup')
+  film.hidden = id !== 'intro'
+  if (film.hidden) pauseFilm()
   for (const page of document.querySelectorAll<HTMLElement>('.page')) page.hidden = page.id !== id
   document.querySelector('nav')!.hidden = id === 'live'
   el('exit').hidden = id !== 'live'
@@ -68,25 +70,64 @@ el('agreement').textContent = consent.agreement
 el('start').onclick = () => show('setup')
 el('back').onclick = () => show('intro')
 
-const film = el<HTMLDialogElement>('film')
+const film = el('film')
 const player = el<HTMLVideoElement>('player')
+const sound = el('sound')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const playFilm = () => player.play().catch(() => {}) // Native controls remain available.
 el('watch').onclick = () => {
-  film.showModal()
-  player.poster = '/airink-poster.jpg'
-  // Native controls remain available if the browser requires a second tap.
-  void player.play().catch(() => {})
+  el('film-title').focus({ preventScroll: true })
+  film.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' })
+  void playFilm()
+}
+sound.onclick = () => {
+  const enable = player.muted || player.volume === 0
+  player.muted = !enable
+  if (enable) {
+    if (!player.volume) player.volume = 1
+    if (player.paused) void playFilm()
+  }
+}
+player.onvolumechange = () => {
+  const audible = !player.muted && player.volume > 0
+  sound.classList.toggle('on', audible)
+  sound.querySelector('span')!.textContent = audible ? 'Mute' : 'Unmute'
 }
 player.onerror = () => {
+  sound.hidden = true
   el('film-error').hidden = el('film-text').hidden = false
 }
-film.onclose = () => {
+
+// Keep intentional pauses and the end frame. Resume only after an automatic pause.
+let canAutoplay = true
+player.onplay = () => {
+  canAutoplay = false
+}
+function pauseFilm() {
+  if (!player.paused) canAutoplay = true
   player.pause()
-  player.currentTime = 0
+  player.muted = true
 }
-el('film-start').onclick = () => {
-  film.close()
-  show('setup')
-}
+const visibility = new IntersectionObserver(
+  ([entry]) => {
+    if (!entry.isIntersecting) pauseFilm()
+    else if (
+      entry.intersectionRatio >= 0.5 &&
+      canAutoplay &&
+      !reducedMotion.matches &&
+      !film.hidden &&
+      !document.hidden
+    ) {
+      void playFilm()
+    }
+  },
+  { threshold: [0, 0.5] },
+)
+visibility.observe(player)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseFilm()
+})
+el('film-start').onclick = () => show('setup')
 
 el('enable').onclick = () => begin(false)
 el('extra').onclick = () =>

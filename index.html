@@ -88,20 +88,53 @@
         <p class="lede">Can a camera tell when you mean to leave a mark?</p>
         <div class="intro-actions">
           <button class="primary" id="start">Begin <span aria-hidden="true">→</span></button>
-          <button
-            id="watch"
-            aria-haspopup="dialog"
-            aria-controls="film"
-            aria-label="What’s this for? Watch the 26-second film"
-          >
-            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
-              <path d="M10 7.9v8.2l6.6-4.1Z" fill="currentColor" />
+          <button id="watch" aria-controls="film">
+            Watch the film
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2v15m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            What’s this for?
           </button>
         </div>
         <noscript>Enable JavaScript to try this study.</noscript>
+      </section>
+      <section id="film" aria-labelledby="film-title">
+        <div class="film-heading">
+          <div>
+            <p class="eyebrow">The film · 26 seconds</p>
+            <h2 id="film-title" tabindex="-1">Airink in action.</h2>
+          </div>
+          <button id="sound" aria-controls="player">
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z"/>
+              <path class="silent" d="m17 10 4 4m0-4-4 4"/>
+              <path class="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+            </svg>
+            <span>Unmute</span>
+          </button>
+        </div>
+        <video
+          id="player"
+          width="1920"
+          height="1080"
+          playsinline
+          muted
+          poster="/airink-poster.jpg"
+          controls
+          preload="none"
+          aria-label="Airink concept film, 26 seconds"
+          aria-describedby="film-text"
+          src="/airink.mp4"
+        ></video>
+        <p id="film-text" hidden>
+          Airink aims to let you write over screenshots and sketch in the air with small finger
+          movements. If you opt in, we’ll use hand motion and timing to train Airink to tell pointing
+          from drawing. Your camera video stays on your device.
+        </p>
+        <p id="film-error" role="status" hidden>
+          Couldn’t play the film.
+          <a class="inline" href="/airink.mp4" download>Download the video</a>.
+        </p>
+        <button id="film-start" class="primary">Begin study <span aria-hidden="true">→</span></button>
       </section>
       <section id="setup" class="page narrow" hidden>
         <p class="eyebrow">Before you start</p>
@@ -234,31 +267,6 @@
       <h2 id="modal-title"></h2>
       <div id="info"></div>
       <button id="close" class="primary">Got it</button>
-    </dialog>
-    <dialog id="film" aria-labelledby="film-title">
-      <form method="dialog"><button aria-label="Close video" autofocus>×</button></form>
-      <h2 id="film-title">What’s this for?</h2>
-      <video
-        id="player"
-        width="1920"
-        height="1080"
-        playsinline
-        controls
-        preload="none"
-        aria-label="Airink concept film, 26 seconds"
-        aria-describedby="film-text"
-        src="/airink.mp4"
-      ></video>
-      <p id="film-text" hidden>
-        Airink aims to let you write over screenshots and sketch in the air with small finger
-        movements. If you opt in, we’ll use hand motion and timing to train Airink to tell pointing
-        from drawing. Your camera video stays on your device.
-      </p>
-      <p id="film-error" role="status" hidden>
-        Couldn’t play the film.
-        <a class="inline" href="/airink.mp4" download>Download the video</a>.
-      </p>
-      <button id="film-start" class="primary">Begin study <span aria-hidden="true">→</span></button>
     </dialog>
     <script type="module" src="/src/study/main.ts"></script>
   </body>

@@ -132,18 +132,23 @@ dialog p { line-height: 1.48; margin: 18px 0; color: #50504e }
 dialog form { position: absolute; top: 16px; right: 16px }
 dialog form button { width: 40px; height: 40px; font-size: 26px }
 dialog .primary { margin-top: 8px }
-#film { width: min(950px, 100vw - 28px, 143svh); padding: 0; max-height: 95svh; overscroll-behavior: contain }
-#film h2 { font-size: 29px; padding: 20px 28px 0 }
-#film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: white }
-#film-start { display: flex; min-height: 44px; margin: 14px auto; padding: 10px 20px; white-space: nowrap }
+#film { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; width: min(100% - 40px, 1000px, 122svh); margin: auto; padding: clamp(28px, 5svh, 64px) 0; border-top: 1px solid var(--line); text-align: center }
+.film-heading { display: flex; align-items: center; justify-content: space-between; text-align: left; margin-bottom: 22px; gap: 12px }
+#film h2 { font-size: clamp(30px, 4vw, 54px); margin-top: 10px; outline: none }
+#sound { display: flex; align-items: center; justify-content: center; gap: 8px; background: #f4f4f1; border-radius: 30px; min-height: 44px; min-width: 112px; font-size: 15px; font-weight: 560 }
+#sound:hover { background: #eaeae7 }
+#sound.on .silent, #sound:not(.on) .audible { display: none }
+#player { border: 1px solid var(--line); display: block; width: 100%; height: auto; aspect-ratio: 16/9; border-radius: clamp(12px, 2vw, 24px); background: #f8f8f6 }
+#film-start { align-self: center; margin-top: 26px }
 #film-text, #film-error { margin: 14px 24px }
 @media (max-width: 630px) {
   .intro-actions { gap: 18px }
   #start { min-width: 120px }
   #watch { font-size: 14px; gap: 6px }
   #setup .lede { font-size: 16px }
-  #film h2 { padding: 16px 18px 0; font-size: 25px }
-  #film form { top: 9px; right: 9px }
+  #sound { min-width: 94px; font-size: 14px; gap: 5px }
+  #film h2 { font-size: clamp(24px, 7.6vw, 36px) }
+  #film .eyebrow { font-size: 10px }
   #film-start { font-size: 14px; gap: 7px; padding: 8px 13px }
 
   header { height: 72px; font-size: 13px }
