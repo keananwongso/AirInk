@@ -93,25 +93,32 @@ export function paint(ctx: CanvasRenderingContext2D, items: Scene) {
       if (img) ctx.drawImage(img, item.x, item.y, item.w, item.h)
       continue
     }
-    // Retain the original ink and give chalk a visible edge on white paper.
-    if (item.color === chalk) {
-      ctx.save()
-      ctx.shadowColor = '#191917cc'
-      ctx.shadowBlur = 3
-    }
+    // Keep chalk legible on white without changing stored colors, even on older boards.
+    const outline = item.color === chalk ? 2.5 / ctx.getTransform().a : 0
     if (item.kind === 'text') {
+      const { x, y } = item.points[0]
       ctx.textBaseline = 'top'
       ctx.font = font(item)
+      if (outline) {
+        ctx.strokeStyle = '#777773'
+        ctx.lineWidth = outline
+        ctx.strokeText(item.text!, x, y)
+      }
       ctx.fillStyle = item.color
-      ctx.fillText(item.text!, item.points[0].x, item.points[0].y)
+      ctx.fillText(item.text!, x, y)
     } else {
+      const line = path(item)
+      if (outline) {
+        ctx.strokeStyle = '#777773'
+        ctx.lineWidth = item.width + outline
+        ctx.stroke(line)
+      }
       ctx.lineWidth = item.width
       ctx.strokeStyle = item.color
       ctx.globalAlpha = item.kind === 'marker' ? 0.38 : 1
-      ctx.stroke(path(item))
+      ctx.stroke(line)
       ctx.globalAlpha = 1
     }
-    if (item.color === chalk) ctx.restore()
   }
 }
 export function transform(item: Item, origin: Point, delta: Point, scale: number): Item {
