@@ -456,17 +456,73 @@ output {
   z-index: 4;
 }
 #air {
-  left: var(--pad);
-  bottom: calc(var(--pad) + 52px);
-  width: 250px;
+  right: var(--pad);
+  top: calc(var(--pad) + 58px);
+  width: min(272px, 100vw - 2 * var(--pad));
   display: block;
-  padding: 10px 13px;
-  max-height: calc(100dvh - 170px);
+  padding: 0 12px;
+  max-height: calc(100dvh - var(--pad) - 135px);
   overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 12px 38px #19191712, 0 2px 5px #19191708;
+}
+#air > .row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  min-height: 48px;
 }
 #tracking {
   margin-right: auto;
   font-size: 13px;
+  font-weight: 650;
+}
+#tracking::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 7px;
+}
+#stop {
+  color: #ab3124;
+  font-size: 13px;
+  padding: 0 6px;
+  gap: 3px;
+}
+#stop svg { width: 16px }
+#preview #feed {
+  margin: 0 auto 10px;
+  width: min(100%, 20dvh * var(--aspect, 1.7778));
+}
+#preview video { aspect-ratio: var(--aspect, 1.7778) }
+#air .adjustments { gap: 6px }
+#air .adjustments button {
+  flex: 1;
+  height: 36px;
+  font-size: 13px;
+  gap: 6px;
+}
+#air .adjustments svg { width: 16px }
+#airSettings {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding: 0 2px;
+}
+#airSettings summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+#air #prompt {
+  color: #484843;
+  line-height: 1.45;
+  margin: 10px 2px;
+  text-wrap: balance;
 }
 #feed {
   position: relative;
@@ -568,7 +624,7 @@ video {
 }
 #air small {
   text-align: center;
-  margin: 10px 0 2px;
+  margin: 0 0 12px;
 }
 .drag #board {
   box-shadow: inset 0 0 0 3px var(--accent);
@@ -581,7 +637,8 @@ video {
     height: 44px;
   }
   #air {
-    max-height: calc(100dvh - 225px);
+    top: calc(var(--pad) + 124px);
+    max-height: calc(100dvh - var(--pad) - 213px);
   }
 }
 @media (max-width: 940px) {
@@ -594,9 +651,7 @@ video {
   .info {
     bottom: 83px;
   }
-  #air {
-    bottom: 82px;
-  }
+
   .info:has(~ #air:not([hidden])) {
     display: none;
   }
@@ -674,10 +729,27 @@ video {
     bottom: 68px;
   }
   #air {
-    width: 195px;
-    bottom: 118px;
-    max-height: calc(100dvh - 238px);
+    width: min(328px, 100vw - 20px);
+    top: 117px;
+    max-height: calc(100dvh - 185px);
   }
+  #preview {
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    gap: 6px 9px;
+    align-items: center;
+  }
+  #preview #feed {
+    grid-row: 1 / 3;
+    margin: auto;
+    width: min(100%, 92px * var(--aspect, 1.7778));
+  }
+  #air #prompt { margin: 0 0 3px; font-size: 12px }
+  #preview > :is(#testAuto, .adjustments, details, small) { grid-column: 1 / -1 }
+  #airSettings { margin-top: 3px }
+  #air small { margin: -6px 0 9px }
+  #air .modes button { height: 34px }
+  #air #testAuto { margin: 0 }
 }
 .primary[aria-pressed='true']:hover:not(:disabled) {
   background: #1840c9;
@@ -699,12 +771,8 @@ video {
   }
 }
 #calibrate {
-  width: 100%;
-  margin-bottom: 10px;
   color: var(--accent);
   background: var(--blue-wash);
-  height: 33px;
-  font-size: 13px;
 }
 #calibrate:hover {
   background: #dce5ff;

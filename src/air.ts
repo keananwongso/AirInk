@@ -48,11 +48,11 @@ export function airDraw(
     el('placeSwitch').hidden = !enabled
     el('prompt').textContent =
       enabled && inPlace.checked
-        ? 'Pen · Hold Space per letter. Release to advance, then return your hand. Shift on release adds another stroke.'
+        ? 'Release Space to advance. Hold Shift on release for another stroke.'
         : {
-            auto: 'Experimental · Pause for green, then write. Pause to lift. Reposition slowly with your whole hand.',
-            pinch: 'Aim the cyan dot. Touch thumb to index to draw.',
-            space: 'Aim the cyan dot. Hold Space to draw, release to move.',
+            auto: 'Pause for green, write, then pause to lift. Move your whole hand to reposition.',
+            pinch: 'Pinch to draw. Open to move.',
+            space: 'Hold Space to draw. Release to move.',
           }[input]
   }
   inPlace.onchange = () => {
@@ -235,9 +235,14 @@ export function airDraw(
     clearTimeout(timer)
     timer = window.setTimeout(lost, 240)
   }
+  video.onloadedmetadata = () => {
+    el('feed').style.setProperty('--aspect', String(video.videoWidth / video.videoHeight))
+  }
   function start() {
     el('camera').setAttribute('aria-pressed', 'true')
-    el('air').hidden = el('preview').hidden = false
+    el('air').hidden = false
+    ;(el('airSettings') as HTMLDetailsElement).open = false
+    expand(true)
     testButton.disabled = btnCalibrate.disabled = true
     status('Allow camera access')
     stopCamera = startCamera(video, {
@@ -252,9 +257,12 @@ export function airDraw(
   }
   el('camera').onclick = () => (el('air').hidden ? start() : stop())
   el('stop').onclick = () => stop()
-  el('fold').onclick = () => {
-    el('preview').hidden = !el('preview').hidden
+  function expand(open: boolean) {
+    el('preview').hidden = !open
+    el('fold').setAttribute('aria-expanded', String(open))
+    el('fold').setAttribute('aria-label', open ? 'Collapse Air draw' : 'Expand Air draw')
   }
+  el('fold').onclick = () => expand(!!el('preview').hidden)
   function scaleMode(write: boolean, override?: number) {
     if (writing !== write) lift()
     writing = write

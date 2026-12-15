@@ -138,21 +138,14 @@
       <div class="row">
         <strong id="tracking" role="status">Starting camera…</strong
         ><span id="historyIndicator" title="Saving motion locally" hidden>●</span>
-        <button id="fold" title="Toggle preview"><b data-lucide="chevrons-down-up"></b></button>
-        <button id="stop" title="Stop camera"><b data-lucide="x"></b></button>
+        <button id="fold" aria-label="Collapse Air draw" aria-expanded="true" aria-controls="preview"><b data-lucide="chevrons-down-up"></b></button>
+        <button id="stop" title="Stop camera"><b data-lucide="x"></b>Stop</button>
       </div>
       <div id="preview">
         <div id="feed">
           <video autoplay playsinline muted></video>
           <div id="tip" hidden></div>
         </div>
-        <div class="row capture">
-          <label title="Keep the latest 40 clips in this browser"
-            ><input id="saveMotion" type="checkbox" />Save motion</label
-          >
-          <button id="reviewMotion">Review</button>
-        </div>
-        <button id="calibrate"><b data-lucide="spline"></b>Calibrate hand</button>
         <div class="modes">
           <button id="space" aria-pressed="true">Space</button
           ><button id="pinch" aria-pressed="false">Pinch</button>
@@ -160,24 +153,36 @@
         </div>
         <p id="prompt">Aim the cyan dot. Hold Space to draw, release to move.</p>
         <button id="testAuto" hidden>Test Auto in Motion Lab</button>
-        <p id="place">Option / Alt + click to place the pen.</p>
-        <div class="modes" aria-label="Motion scale" role="group">
-          <button id="write" aria-pressed="true">Write</button>
-          <button id="sketch" aria-pressed="false">Sketch</button>
+        <div class="row adjustments">
+          <button id="center" title="Recenter (C)"><b data-lucide="locate-fixed"></b>Recenter</button>
+          <button id="calibrate"><b data-lucide="spline"></b>Calibrate</button>
         </div>
-        <label class="guideSwitch" id="placeSwitch" title="Advance the pen after each letter with Space">
-          <input id="inPlace" type="checkbox" /> Write in place
-        </label>
-        <label
-          class="guideSwitch"
-          id="guideSwitch"
-          title="For handwriting. Align nearby letters and straighten stems on pen lift."
-        >
-          <input id="letterGuide" type="checkbox" /> Letter guide
-        </label>
-        <label for="gain">Sensitivity <output id="amount"></output></label>
-        <input type="range" min="0.25" max="3" step="0.05" value="1" id="gain" />
-        <button id="center"><b data-lucide="locate-fixed"></b>Recenter hand <kbd>C</kbd></button>
+        <details id="airSettings">
+          <summary>Settings</summary>
+          <p id="place">Option / Alt + click to place the pen.</p>
+          <div class="modes" aria-label="Motion scale" role="group">
+            <button id="write" aria-pressed="true">Write</button>
+            <button id="sketch" aria-pressed="false">Sketch</button>
+          </div>
+          <label class="guideSwitch" id="placeSwitch" title="Advance the pen after each letter with Space">
+            <input id="inPlace" type="checkbox" /> Write in place
+          </label>
+          <label
+            class="guideSwitch"
+            id="guideSwitch"
+            title="For handwriting. Align nearby letters and straighten stems on pen lift."
+          >
+            <input id="letterGuide" type="checkbox" /> Letter guide
+          </label>
+          <label for="gain">Sensitivity <output id="amount"></output></label>
+          <input type="range" min="0.25" max="3" step="0.05" value="1" id="gain" />
+          <div class="row capture">
+            <label title="Keep the latest 40 clips in this browser"
+              ><input id="saveMotion" type="checkbox" />Save motion locally</label
+            >
+            <button id="reviewMotion">Review</button>
+          </div>
+        </details>
         <small>Video stays on this device</small>
       </div>
     </section>
