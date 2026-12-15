@@ -93,7 +93,7 @@
             </svg>
             Watch the demo <span>0:26</span>
           </button>
-          <button class="primary" id="start">Begin <span aria-hidden="true">→</span></button>
+          <button class="primary" id="start">Start demo <span aria-hidden="true">→</span></button>
         </div>
         <noscript>Enable JavaScript to try this study.</noscript>
       </section>
@@ -134,11 +134,12 @@
           Couldn’t play the film.
           <a class="inline" href="/airink.mp4" download>Download the video</a>.
         </p>
-        <button id="film-start" class="primary">Begin study <span aria-hidden="true">→</span></button>
+        <button id="film-start" class="primary">Start demo <span aria-hidden="true">→</span></button>
       </section>
-      <section id="setup" class="page narrow" hidden>
-        <p class="eyebrow">Before you start</p>
-        <h1>Point and pinch.</h1>
+      <dialog id="setup" aria-labelledby="guide-title">
+        <form method="dialog"><button aria-label="Close guide">×</button></form>
+        <p class="eyebrow">Quick guide</p>
+        <h2 id="guide-title">Point and pinch.</h2>
         <div id="demo" data-pose="open">
           <svg viewBox="0 0 420 178" aria-hidden="true">
             <defs>
@@ -172,13 +173,12 @@
             <button data-pose="release" aria-pressed="false">3. Release</button>
           </div>
           <p id="demo-hint" class="lede" aria-live="polite"></p>
-          <button id="replay-demo" class="inline">Replay demo ↻</button>
         </div>
         <div class="actions">
-          <button id="enable" class="primary">Allow camera <span aria-hidden="true">→</span></button
-          ><button id="back">Go back</button>
+          <button id="replay-demo" class="inline">Replay guide ↻</button>
+          <button id="enable" class="primary" autofocus>Got it <span aria-hidden="true">→</span></button>
         </div>
-      </section>
+      </dialog>
       <section id="live" class="page" hidden>
         <div class="status">
           <span id="step" class="eyebrow"></span
@@ -222,6 +222,7 @@
         </div>
         <p id="signal" role="status"></p>
         <div class="actions">
+          <button id="guide" aria-haspopup="dialog" aria-controls="setup">Show guide</button>
           <button id="retry">Restart task</button>
           <button id="recenter">Recenter dot</button>
           <button id="skip">Skip task</button>

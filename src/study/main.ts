@@ -1,4 +1,3 @@
-import { gestureDemo } from './demo.ts'
 import { animateInk } from './art.ts'
 import { runSession } from './session.ts'
 import { inkPath, warning, type Trial } from './protocol.ts'
@@ -13,9 +12,7 @@ let results: Trial[] = []
 const selected = new Set<Trial>()
 let receipt = ''
 
-const demo = gestureDemo()
 function show(id: string) {
-  demo(id === 'setup')
   film.hidden = id !== 'intro'
   if (film.hidden) pauseFilm()
   for (const page of document.querySelectorAll<HTMLElement>('.page')) page.hidden = page.id !== id
@@ -52,7 +49,7 @@ function info(title: string, text: [string, string][]) {
 }
 el('how').onclick = () =>
   info('How it works', [
-    ['Watch the demo.', 'Choose Begin to try each step before turning on the camera.'],
+    ['Watch the demo.', 'Start demo opens the camera with a short guide to pointing and drawing.'],
     ['Hold the dot on the moon.', 'When it disappears, follow the new instruction.'],
     ['Open to point.', 'Pinch to draw and release to lift. The Space round is optional.'],
     ['Choose what to share.', 'You can discard everything.'],
@@ -67,8 +64,7 @@ el('privacy').onclick = el('details').onclick = () =>
   ])
 el('close').onclick = () => dialog.close()
 el('agreement').textContent = consent.agreement
-el('start').onclick = () => show('setup')
-el('back').onclick = () => show('intro')
+el('start').onclick = el('film-start').onclick = () => begin(false)
 
 const film = el('film')
 const player = el<HTMLVideoElement>('player')
@@ -127,9 +123,6 @@ visibility.observe(player)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseFilm()
 })
-el('film-start').onclick = () => show('setup')
-
-el('enable').onclick = () => begin(false)
 el('extra').onclick = () =>
   message(
     'Optional · about 30 seconds',

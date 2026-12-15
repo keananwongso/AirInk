@@ -1,3 +1,4 @@
+import { gestureDemo } from './demo.ts'
 import { starPrompt } from './star.ts'
 import { PinchSetup } from './pinch-setup.ts'
 import { startCamera, type Landmark } from '../camera.ts'
@@ -16,6 +17,8 @@ import {
 } from './protocol.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
+const guide = el<HTMLDialogElement>('setup')
+const demo = gestureDemo()
 const video = el<HTMLVideoElement>('camera-preview')
 const ink = document.querySelector<SVGPathElement>('#ink')!
 const ring = document.querySelector<SVGCircleElement>('#ring')!
@@ -158,8 +161,25 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     },
     { signal: events.signal },
   )
+  function showGuide() {
+    clearTimeout(watchdog)
+    guide.showModal()
+    demo.open()
+    if (video.srcObject) demo.play()
+  }
+  guide.addEventListener(
+    'close',
+    () => {
+      demo.stop()
+      since = performance.now()
+    },
+    { signal: events.signal },
+  )
+  el('enable').addEventListener('click', () => guide.close(), { signal: events.signal })
+  el('guide').addEventListener('click', showGuide, { signal: events.signal })
   const stopCamera = startCamera(video, {
     loading() {
+      if (guide.open) demo.play()
       status('Loading hand tracker…')
     },
     ready() {
@@ -175,6 +195,8 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     clearTimeout(watchdog)
     clearTimeout(next)
     events.abort()
+    guide.close()
+    demo.stop()
     stopCamera()
     finish(results, error)
   }
@@ -192,6 +214,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     progress.value = 0
     const task = queue[index]
     attempt = task ? new Attempt(task, index + (bonus ? 6 : 0)) : undefined
+    el('guide').hidden = !!task
     el('step').textContent = task
       ? (bonus ? 'Space round' : 'Gesture') + ' ' + (index + 1) + ' of ' + queue.length
       : 'Calibration'
@@ -228,7 +251,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('prompt').textContent = 'Done.'
     el('hint').textContent = 'Relax your hand.'
     status(index === queue.length - 1 ? 'Opening your review…' : 'Next gesture coming up…')
-    for (const id of ['retry', 'skip', 'recenter']) el(id).hidden = true
+    for (const id of ['guide', 'retry', 'skip', 'recenter']) el(id).hidden = true
     next = window.setTimeout(advance, 950)
   }
   function lost() {
@@ -275,7 +298,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     if (before !== setup.phase) guidePose()
   }
   function track(hand: Landmark[] | undefined, t: number) {
-    if (next || t < since) return
+    if (guide.open || next || t < since) return
     clearTimeout(watchdog)
     if (!hand) return lost()
     watchdog = window.setTimeout(lost, 300)
@@ -382,4 +405,5 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   )
   reset()
   status('Allow camera access in your browser.')
+  if (!bonus) showGuide()
 }

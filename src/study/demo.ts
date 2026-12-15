@@ -1,4 +1,4 @@
-// Camera-free walkthrough. Selecting a pose pauses the sequence for inspection.
+// Gesture walkthrough over the paused calibration. Selecting a pose pauses the sequence for inspection.
 export function gestureDemo() {
   const demo = document.getElementById('demo')!
   const steps = demo.querySelectorAll<HTMLButtonElement>('[data-pose]')
@@ -15,10 +15,23 @@ export function gestureDemo() {
     document.getElementById('demo-hint')!.textContent = hints[i]
     if (play && i < steps.length - 1) timer = window.setTimeout(() => show(i + 1, true), 3200)
   }
-  steps.forEach((button, i) => (button.onclick = () => show(i)))
-  document.getElementById('replay-demo')!.onclick = () => show(0, true)
-  return (active: boolean) => {
-    clearTimeout(timer)
-    if (active) show(0, !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  let selected = false
+  function select(i: number, replay = false) {
+    selected = true
+    show(i, replay)
+  }
+  steps.forEach((button, i) => (button.onclick = () => select(i)))
+  document.getElementById('replay-demo')!.onclick = () => select(0, true)
+  return {
+    open() {
+      selected = false
+      show(0)
+    },
+    play() {
+      if (!selected && !matchMedia('(prefers-reduced-motion: reduce)').matches) show(0, true)
+    },
+    stop() {
+      clearTimeout(timer)
+    },
   }
 }
