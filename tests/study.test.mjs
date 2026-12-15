@@ -221,8 +221,10 @@ test('open dwell, short pinch transitions and rearming after loss split ink', ()
   frame(2010, null)
   frame(2015, false)
   frame(2020, true)
-  assert.deepEqual(a.trial.frames.slice(-7).map(f => f.pinch),
-    [true, false, true, null, null, false, true])
+  assert.deepEqual(
+    a.trial.frames.slice(-7).map((f) => f.pinch),
+    [true, false, true, null, null, false, true],
+  )
   assert.equal(inkPath(a.trial).split('M').length - 1, 3)
   assert.ok(!inkPath(a.trial).includes('L'))
 })
@@ -230,7 +232,7 @@ test('open dwell, short pinch transitions and rearming after loss split ink', ()
 test('v3 requires explicit pinch, unknown on gaps, and independent Space trials', async () => {
   const body = payload()
   const frames = body.trials[0].frames
-  assert.equal(await request({...body, version: 'airink-2'}), 403)
+  assert.equal(await request({ ...body, version: 'airink-2' }), 403)
   delete frames[2].pinch
   assert.equal(await request(body), 400)
   frames[2].pinch = 'closed'
@@ -246,5 +248,5 @@ test('v3 requires explicit pinch, unknown on gaps, and independent Space trials'
   assert.equal(await request(body), 400)
   body.trials[6].frames[1].pinch = null
   assert.equal(await request(body), 204)
-  await request({receipt}, 'DELETE')
+  await request({ receipt }, 'DELETE')
 })

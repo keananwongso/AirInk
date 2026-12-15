@@ -35,7 +35,14 @@ export function targets({ route, reverse, cue }: Task) {
 
 // Capture contains no video, no absolute camera position and no model predictions.
 // ms is wall time since the go cue. The timer only runs during tracked intervals.
-export type Frame = { ms: number; x: number; y: number; hand: number[]; gap: boolean; pinch: boolean | null }
+export type Frame = {
+  ms: number
+  x: number
+  y: number
+  hand: number[]
+  gap: boolean
+  pinch: boolean | null
+}
 export type Trial = Task & {
   order: number
   frames: Frame[]
@@ -66,9 +73,11 @@ export function strokes(trial: Trial) {
 }
 
 export function inkPath(trial: Trial) {
-  return strokes(trial).map(group =>
-    group.map(({ x, y }, i) => i ? 'L' + x + ' ' + y : 'M' + x + ' ' + y + 'l0.01 0').join('')
-  ).join('')
+  return strokes(trial)
+    .map((group) =>
+      group.map(({ x, y }, i) => (i ? 'L' + x + ' ' + y : 'M' + x + ' ' + y + 'l0.01 0')).join(''),
+    )
+    .join('')
 }
 
 // A prompt is only a weak label. Flag obvious misses for the participant
@@ -81,7 +90,9 @@ export function warning(trial: Trial) {
   const lines = strokes(trial)
   const ink = lines.flat()
   if (cue === 'sum') {
-    const first = frames.findIndex(f => onPlus(f) && (keys ? !ink.includes(f) : f.pinch === false))
+    const first = frames.findIndex(
+      (f) => onPlus(f) && (keys ? !ink.includes(f) : f.pinch === false),
+    )
     if (first === -1) return 'Missed the plus sign'
     if (!frames.some((f, i) => i > first && distance(f, six) <= 180)) return 'Missed the 6'
   }
@@ -90,19 +101,34 @@ export function warning(trial: Trial) {
   if (cue === 'point' && ink.length) return 'Ink while pointing'
   if (cue !== 'point') {
     if (!ink.length) return 'No ink'
-    const substantial = lines.filter(line => line.some(p => distance(p, line[0]) > 30))
+    const substantial = lines.filter((line) => line.some((p) => distance(p, line[0]) > 30))
     if (!substantial.length) return 'Very little ink'
-    if (end && !substantial.some(line =>
-      distance(line[0], targets(trial).start) <= 120 && line.some(p => distance(p, end) <= 120)
-    )) return 'Incomplete line'
+    if (
+      end &&
+      !substantial.some(
+        (line) =>
+          distance(line[0], targets(trial).start) <= 120 &&
+          line.some((p) => distance(p, end) <= 120),
+      )
+    )
+      return 'Incomplete line'
     if (cue === 'digits' && substantial.length < 2) return 'Check both digits'
     if (cue === 'sum') {
-      const first = frames.find(f => onPlus(f) && !ink.includes(f))!
-      if (!substantial.some(line => {
-        const near = line.filter(p => distance(p, six) <= 180)
-        return line[0].ms > first.ms && (['x', 'y'] as const).every(axis =>
-          near.some(p => p[axis] < six[axis] - 30) && near.some(p => p[axis] > six[axis] + 30))
-      })) return 'Check the circle'
+      const first = frames.find((f) => onPlus(f) && !ink.includes(f))!
+      if (
+        !substantial.some((line) => {
+          const near = line.filter((p) => distance(p, six) <= 180)
+          return (
+            line[0].ms > first.ms &&
+            (['x', 'y'] as const).every(
+              (axis) =>
+                near.some((p) => p[axis] < six[axis] - 30) &&
+                near.some((p) => p[axis] > six[axis] + 30),
+            )
+          )
+        })
+      )
+        return 'Check the circle'
     }
   }
   if (frames.filter((f) => f.gap).length > 4) return 'Tracking interrupted'
@@ -138,7 +164,14 @@ export class Attempt {
     if (!keys || this.started === undefined || t < this.started || this.complete) return
     if ((keys.at(-1)?.[1] ?? false) !== down) keys.push([Math.round(t - this.started), down])
   }
-  track(t: number, point: Point, sample: Point, hand: Landmark[], aspect: number, observed: boolean | null) {
+  track(
+    t: number,
+    point: Point,
+    sample: Point,
+    hand: Landmark[],
+    aspect: number,
+    observed: boolean | null,
+  ) {
     const dt = t - this.last
     if (dt <= 0 || this.complete) return
     if (dt > 180) this.lost()
@@ -159,8 +192,15 @@ export class Attempt {
     // Bound storage on high refresh-rate cameras. Preserve the first frame after a gap.
     const previous = frames.at(-1)
     const plusHit = this.trial.cue === 'sum' && !this.circling && open && onPlus(point)
-    if (previous && !gap && !plusHit && pinch === previous.pinch &&
-        ms - previous.ms < 25 && !this.complete) return
+    if (
+      previous &&
+      !gap &&
+      !plusHit &&
+      pinch === previous.pinch &&
+      ms - previous.ms < 25 &&
+      !this.complete
+    )
+      return
     if (plusHit) this.circling = true
     frames.push({
       ms,

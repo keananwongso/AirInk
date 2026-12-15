@@ -1,6 +1,6 @@
 import { animateInk } from './art.ts'
 import { runSession } from './session.ts'
-import { warning, type Trial } from './protocol.ts'
+import { inkPath, warning, type Trial } from './protocol.ts'
 import consent from './consent.json'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -49,7 +49,7 @@ el('how').onclick = () =>
   info('How it works', [
     ['Raise one finger.', 'A blue dot follows your fingertip.'],
     ['Hold the dot on the moon.', 'When it disappears, follow the new instruction.'],
-    ['Point or draw.', 'You’ll see your paths at the end. The extra Space round is optional.'],
+    ['Open to point.', 'Pinch to draw and release to lift. The Space round is optional.'],
     ['Choose what to share.', 'You can discard everything.'],
   ])
 el('privacy').onclick = el('details').onclick = () =>
@@ -90,7 +90,7 @@ el('extra').onclick = () =>
   message(
     'Optional · about 30 seconds',
     'Mark your strokes.',
-    'Hold Space to draw. Release it to point or move between strokes.',
+    'Use Space alone, without pinching. Hold to draw. Release to point or move between strokes.',
     [
       ['Start Space round', () => begin(true)],
       ['Back to review', review],
@@ -145,7 +145,7 @@ function pathPreview(trial: Trial, i: number) {
   const name = names[trial.cue] + (trial.bonus ? ' · Space' : '')
   item.innerHTML = `<button aria-label="Replay path ${i + 1}">
     <svg viewBox="0 0 1000 500" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13">
-    <path stroke="${['#315cff', '#e44030', '#191917'][i % 3]}"/></svg></button>
+    <path stroke="#60718a" opacity=".38" stroke-width="9"/><path stroke="${['#315cff', '#e44030', '#191917'][i % 3]}"/></svg></button>
     <label><input type="checkbox" aria-label="Include task ${i + 1}, ${name}"/>${name}</label><small>${trial.order + 1}</small>`
   const issue = warning(trial)
   if (issue) {
@@ -154,7 +154,8 @@ function pathPreview(trial: Trial, i: number) {
     note.textContent = issue
     item.append(note)
   }
-  const path = item.querySelector('path')!
+  const [path, ink] = item.querySelectorAll('path')
+  ink.setAttribute('d', inkPath(trial))
   path.setAttribute(
     'd',
     trial.frames
@@ -163,13 +164,15 @@ function pathPreview(trial: Trial, i: number) {
   )
   function replay() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const length = path.getTotalLength() + 10
-    path.style.strokeDasharray = String(length)
-    path.getAnimations().forEach((a) => a.cancel())
-    path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], {
-      duration: 1200,
-      easing: 'ease-out',
-    })
+    for (const path of item.querySelectorAll('path')) {
+      const length = path.getTotalLength() + 10
+      path.style.strokeDasharray = String(length)
+      path.getAnimations().forEach((a) => a.cancel())
+      path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], {
+        duration: 1200,
+        easing: 'ease-out',
+      })
+    }
   }
   item.querySelector('button')!.onclick = replay
   const box = item.querySelector('input')!
@@ -185,7 +188,7 @@ function pathPreview(trial: Trial, i: number) {
 function review() {
   el('paths').replaceChildren(...results.map(pathPreview))
   el('review-note').textContent =
-    'Paths include pointing and drawing. ' +
+    'Bold lines show ink. Faint lines show travel. ' +
     (results.some(warning)
       ? 'We left possible misses unchecked. Choose the paths you want to share.'
       : 'Uncheck any you’d like to leave out. Tap a path to replay it.')

@@ -1,7 +1,17 @@
 import { startCamera, type Landmark } from '../camera.ts'
-import { HandMotion, measure, cameraPoint, distance, type Point } from '../motion.ts'
+import {
+  HandMotion,
+  measure,
+  cameraPoint,
+  calibrate,
+  defaults,
+  quantile,
+  type Sample,
+  type Point,
+} from '../motion.ts'
 import {
   Attempt,
+  inkPath,
   gain,
   plane,
   plus,
@@ -14,6 +24,7 @@ import {
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const video = el<HTMLVideoElement>('camera-preview')
+const ink = document.querySelector<SVGPathElement>('#ink')!
 const ring = document.querySelector<SVGCircleElement>('#ring')!
 const dot = document.querySelector<SVGGElement>('#dot')!
 const signal = el('signal')
@@ -32,26 +43,30 @@ function moon(start: Point) {
 
 // Only fixed study copy goes into the prompt markup.
 const prompts = {
+  open: [
+    '<strong>Open</strong> thumb and index.',
+    'Hold them apart and steady so the camera can see both tips.',
+  ],
+  touch: [
+    '<strong>Touch</strong> the tips.',
+    'Bring your thumb to your index finger. Hold the pinch.',
+  ],
+  release: ['<strong>Release</strong> the pinch.', 'Open your fingers again to lift the pen.'],
+  retry: [
+    '<strong>Try again.</strong>',
+    'We couldn’t separate the poses. Retry or skip to use default settings.',
+  ],
   moon: [
     '<strong>Hold</strong> on the <mark>moon</mark>.',
-    'Keep the <strong class="blue">blue dot</strong> on the moon until the ring fills.',
+    'Hold the blue dot here until the ring fills.',
   ],
   point: [
     '<strong>Point</strong> to the <mark>star</mark>.',
-    'Show someone where the star is. <strong>Stop there.</strong>',
+    'Move the dot to the star. <strong>Stop there.</strong>',
   ],
-  line: [
-    '<strong>Draw a line</strong> to the <mark>star</mark>.',
-    'Use your fingertip like a pen. Make <strong>one straight stroke</strong>.',
-  ],
-  digits: [
-    '<strong>Write</strong> <mark>12</mark> in the air.',
-    'Write <strong>1</strong> and then <strong>2</strong> side by side.',
-  ],
-  sum: [
-    '<strong>Point</strong> to the <mark>+</mark>.',
-    'Move the <strong class="blue">blue dot</strong> onto the plus sign.',
-  ],
+  line: ['<strong>Draw a line</strong> to the <mark>star</mark>.', 'Make one straight stroke.'],
+  digits: ['<strong>Write</strong> <mark>12</mark> in the air.', 'Lift between the two digits.'],
+  sum: ['<strong>Point</strong> to the <mark>+</mark>.', 'Move the dot onto the plus sign.'],
   circle: [
     '<strong>Circle</strong> the <mark>6</mark>.',
     'Trace <strong>one loop</strong> around the highlighted number.',
@@ -62,12 +77,17 @@ function instruct(action: keyof typeof prompts, bonus = false) {
   el('prompt').dataset.action = action
   el('prompt').innerHTML = title
   el('hint').innerHTML = hint
-  if (bonus) {
-    const key = document.createElement('strong')
-    key.textContent =
-      action === 'point' || action === 'sum' ? ' Keep Space up.' : ' Hold Space while drawing.'
-    el('hint').append(key)
-  }
+  if (['open', 'touch', 'release', 'retry'].includes(action)) return
+  const pointing = ['moon', 'point', 'sum'].includes(action)
+  const key = document.createElement('strong')
+  key.textContent = bonus
+    ? pointing
+      ? 'Keep Space up. '
+      : 'Hold Space to draw. '
+    : pointing
+      ? 'Keep thumb and index apart. '
+      : 'Pinch to draw. Release to lift. '
+  el('hint').prepend(key)
 }
 
 function gesture(attempt: Attempt) {
@@ -94,8 +114,11 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   const results: Trial[] = []
   let index = bonus ? 0 : -1
   let attempt: Attempt | undefined
-  let practice = 0
-  let last = -1
+  let profile = defaults
+  let phase: 'open' | 'touch' | 'release' | 'retry' = 'open'
+  const open: Sample[] = []
+  const closed: Sample[] = []
+  let released = 0
   let watchdog = 0
   let next = 0
   let active = true
@@ -128,7 +151,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   function reset() {
     clearTimeout(watchdog)
     since = performance.now()
-    last = -1
+    ink.setAttribute('d', '')
     motion.reset(true)
     dot.setAttribute('visibility', 'hidden')
     clearTimeout(next)
@@ -138,16 +161,24 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     attempt = task ? new Attempt(task, index + (bonus ? 6 : 0)) : undefined
     el('step').textContent = task
       ? (bonus ? 'Space round' : 'Gesture') + ' ' + (index + 1) + ' of ' + queue.length
-      : 'Practice'
-    el('count').textContent = task ? 'Get ready' : '1 of 2'
-    instruct('moon')
-    el('skip').textContent = task ? 'Skip task' : 'Skip practice'
-    el('retry').hidden = !task
-    el('skip').hidden = false
-    el('recenter').hidden = false
-    practice = 0
-    moon(task ? targets(task).start : practiceTargets[0])
-    if (ready) status('The moon is your starting point.')
+      : 'Calibration'
+    el('count').textContent = task ? 'Get ready' : '1 of 3'
+    el('skip').textContent = task ? 'Skip task' : 'Skip setup'
+    el('retry').textContent = task ? 'Restart task' : 'Retry'
+    el('retry').hidden = el('skip').hidden = false
+    el('recenter').hidden = !task
+    if (task) {
+      instruct('moon', bonus)
+      moon(targets(task).start)
+    } else {
+      profile = defaults
+      phase = 'open'
+      open.length = closed.length = released = 0
+      ring.setAttribute('visibility', 'hidden')
+      el('symbols').replaceChildren()
+      instruct(phase)
+    }
+    if (ready) status('Keep your hand in view.')
   }
   function advance() {
     if (++index >= queue.length) stop()
@@ -170,18 +201,54 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     dot.setAttribute('visibility', 'hidden')
     motion.reset()
     attempt?.lost()
-    last = -1
+    ring.style.strokeDashoffset = '1'
+    if (!attempt) {
+      if (phase === 'open') open.length = 0
+      if (phase === 'touch') closed.length = 0
+      released = 0
+    }
     status(
       attempt?.running
         ? 'Show your hand to resume the timer.'
         : 'Raise one index finger in view of the camera.',
     )
   }
-  const practiceTargets = [
-    { x: 340, y: 300 },
-    { x: 660, y: 200 },
-  ]
-  let hold = 0
+  function setup(sample: Sample) {
+    status('Setup stays on this device.')
+    if (phase === 'retry') return
+    if (phase === 'release') {
+      released = sample.gap >= profile.release ? released + 1 : 0
+      progress.value = (2 + released / 4) / 3
+      if (released >= 4) done()
+      return
+    }
+    const opening = phase === 'open'
+    const samples = opening ? open : closed
+    const pose = opening
+      ? sample.gap >= 0.5
+      : sample.gap <
+        Math.min(
+          0.4,
+          quantile(
+            open.map((s) => s.gap),
+            0.5,
+          ) * 0.55,
+        )
+    if (pose) samples.push(sample)
+    else samples.length = 0
+    progress.value = ((opening ? 0 : 1) + samples.length / 12) / 3
+    if (samples.length < 12) return
+    if (opening) {
+      phase = 'touch'
+      el('count').textContent = '2 of 3'
+    } else {
+      const result = calibrate(open, closed)
+      phase = result ? 'release' : 'retry'
+      profile = result ?? defaults
+      el('count').textContent = result ? '3 of 3' : 'Retry'
+    }
+    instruct(phase)
+  }
   function track(hand: Landmark[] | undefined, t: number) {
     if (next || t < since) return
     clearTimeout(watchdog)
@@ -195,32 +262,25 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
       strength,
       plane.width,
       plane.height,
-      undefined,
+      profile,
       cameraPoint(hand[0], aspect),
     )
     if (!point) return lost()
     dot.setAttribute('visibility', 'visible')
     dot.setAttribute('transform', `translate(${point.x} ${point.y})`)
-    if (!attempt) {
-      if (last < 0 || distance(point, practiceTargets[practice]) > 78) hold = 0
-      else hold += t - last
-      last = t
-      progress.value = (practice + Math.min(1, hold / 550)) / 2
-      ring.style.strokeDashoffset = String(1 - Math.min(1, hold / 550))
-      status('Hold the dot over the yellow moon.')
-      if (hold >= 550) {
-        if (++practice === 2) return done()
-        hold = 0
-        el('count').textContent = '2 of 2'
-        moon(practiceTargets[practice])
-      }
-      return
-    }
+    if (!attempt) return setup(sample)
     const { running, circling } = attempt
-    attempt.track(t, point, sample, hand, aspect)
+    const pinch = motion.pinch.armed ? motion.pinch.down : null
+    attempt.track(t, point, sample, hand, aspect, pinch)
     ring.style.strokeDashoffset = String(1 - Math.min(1, attempt.dwell / 900))
     if (!attempt.running) {
-      status(attempt.dwell ? 'Hold still…' : 'The timer starts when the moon disappears.')
+      status(
+        !bonus && pinch !== false
+          ? 'Open your fingers to start.'
+          : attempt.dwell
+            ? 'Hold still…'
+            : 'Move to the moon.',
+      )
       return
     }
     if (!running || circling !== attempt.circling) gesture(attempt)
@@ -235,7 +295,16 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
       return
     }
     const keyStatus = trial.keys?.at(-1)?.[1] ? 'Space held' : 'Space released'
-    status(bonus ? keyStatus : 'You’ll see your path at the end.')
+    ink.setAttribute('d', inkPath(trial))
+    status(
+      bonus
+        ? keyStatus
+        : pinch === null
+          ? 'Open your fingers to resume.'
+          : pinch
+            ? 'Drawing'
+            : 'Pointing',
+    )
     progress.value = elapsed / duration
     el('count').textContent = Math.ceil((duration - elapsed) / 1000) + ' sec'
     if (attempt.complete) done()
@@ -265,7 +334,14 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   )
   window.addEventListener('pagehide', () => stop('Camera stopped.'), { signal: abort })
   el('exit').addEventListener('click', () => stop(), { signal: abort })
-  el('skip').addEventListener('click', advance, { signal: abort })
+  el('skip').addEventListener(
+    'click',
+    () => {
+      if (!attempt) profile = defaults
+      advance()
+    },
+    { signal: abort },
+  )
   el('retry').addEventListener('click', reset, { signal: abort })
   el('recenter').addEventListener(
     'click',
