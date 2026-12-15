@@ -86,7 +86,21 @@
         <p class="eyebrow">A one-minute experiment</p>
         <h1>Write on air.</h1>
         <p class="lede">Can a camera tell when you mean to leave a mark?</p>
-        <button class="primary" id="start">Begin <span aria-hidden="true">→</span></button>
+        <div class="intro-actions">
+          <button class="primary" id="start">Begin <span aria-hidden="true">→</span></button>
+          <button
+            id="watch"
+            aria-haspopup="dialog"
+            aria-controls="film"
+            aria-label="What’s this for? Watch the 26-second film"
+          >
+            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10 7.9v8.2l6.6-4.1Z" fill="currentColor" />
+            </svg>
+            What’s this for?
+          </button>
+        </div>
         <p class="note">Webcam required <i>·</i> Video stays on your device</p>
         <noscript>Enable JavaScript to try this study.</noscript>
       </section>
@@ -203,6 +217,52 @@
       <h2 id="modal-title"></h2>
       <div id="info"></div>
       <button id="close" class="primary">Got it</button>
+    </dialog>
+    <dialog id="film" aria-labelledby="film-title">
+      <form method="dialog"><button aria-label="Close video" autofocus>×</button></form>
+      <h2 id="film-title">What’s this for?</h2>
+      <video
+        id="player"
+        width="1920"
+        height="1080"
+        playsinline
+        controls
+        preload="none"
+        aria-label="Airink concept film, 26 seconds"
+        aria-describedby="film-text"
+        src="/airink.mp4"
+      ></video>
+      <div class="film-footer">
+        <details>
+          <summary>Video transcript</summary>
+          <div id="film-text">
+            <p>
+              Imagine writing on air. A webcam follows small movements of one finger. On the laptop,
+              the word “hello” appears.
+            </p>
+            <p>
+              You could circle a café on a screenshot of a map, write “here” beside it, or sketch a
+              paper plane.
+            </p>
+            <p>
+              When should ink appear? Two fingers follow the same path to a star. One points. The
+              other draws a line.
+            </p>
+            <p>
+              If you opt in, we’ll use your hand movements and timing to train Airink to tell
+              pointing from drawing. Video stays on your device.
+            </p>
+            <p>Try the one-minute study at airink.keananwongso.com.</p>
+          </div>
+        </details>
+        <button id="film-start" class="primary">
+          Begin study <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <p id="film-error" role="status" hidden>
+        Couldn’t play the film. You can read the transcript or
+        <a class="inline" href="/airink.mp4" download>download the video</a>.
+      </p>
     </dialog>
     <script type="module" src="/src/study/main.ts"></script>
   </body>

@@ -53,6 +53,28 @@ el('close').onclick = () => dialog.close()
 el('agreement').textContent = consent.agreement
 el('start').onclick = () => show('setup')
 el('back').onclick = () => show('intro')
+
+const film = el<HTMLDialogElement>('film')
+const player = el<HTMLVideoElement>('player')
+el('watch').onclick = () => {
+  film.showModal()
+  player.poster = '/airink-poster.jpg'
+  // Native controls remain available if the browser requires a second tap.
+  void player.play().catch(() => {})
+}
+player.onerror = () => {
+  el('film-error').hidden = false
+}
+film.onclose = () => {
+  player.pause()
+  player.currentTime = 0
+  film.querySelector('details')!.open = false
+}
+el('film-start').onclick = () => {
+  film.close()
+  show('setup')
+}
+
 el('enable').onclick = () => begin(false)
 el('extra').onclick = () =>
   message(
