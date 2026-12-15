@@ -6,7 +6,7 @@ import styles from './side-guide.css?inline'
 
 const steps = {
   open: ['Open', 'Open your hand', 'Rest your elbow. Point at one spot and spread your thumb.'],
-  touch: ['Touch', 'Touch the blue line', 'Keep pointing. Bring the orange thumb dot to the blue line on your index finger.'],
+  touch: ['Touch', 'Pinch from the side', 'Touch your thumb to the side of your index finger just below the tip. Hold the orange dot on the light-blue bar.'],
   release: ['Lift', 'Lift your thumb', 'Leave a small gap, just like you would between letters. Hold it there.'],
   verify: ['Check', 'Try three taps', 'Touch and lift at writing speed. Practice taps leave no ink.'],
 }
@@ -183,7 +183,7 @@ export function pinchComparison(mode: (input: 'side' | 'space') => void, stop: (
       } else setups.pinch = new PinchSetup()
     },
     prompt(mode: 'side' | 'pinch') {
-      if (mode === 'side') return 'Touch the blue line with your thumb to draw. Lift your thumb to move.'
+      if (mode === 'side') return 'Touch the side of your index finger to draw. Lift your thumb to move.'
       switch (setups.pinch?.phase) {
         case 'open':
           return 'Use your writing posture. Point at one spot with your thumb open.'

@@ -79,7 +79,7 @@
   background: #272821;
 }
 #sideGuide video { aspect-ratio: var(--aspect, 1.7778) }
-#sideGuide #tip { width: 16px; height: 16px }
+#sideGuide #tip { display: none }
 #sideGuide #feed svg { filter: drop-shadow(0 1px 2px #0008) }
 #sideGuide #feed circle { r: 8px }
 #sideGuide #feed line { stroke-width: 8px }

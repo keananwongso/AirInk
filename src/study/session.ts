@@ -44,8 +44,8 @@ const prompts = {
     'Rest your elbow. Point at one spot and spread your thumb.',
   ],
   touch: [
-    'Touch the blue line',
-    'Keep pointing. Bring the orange thumb dot to the blue line on the side of your index finger. Hold still.',
+    'Pinch from the side',
+    'Touch your thumb to the side of your index finger just below the tip. Hold the orange dot on the light-blue bar.',
   ],
   release: [
     'Lift your thumb',
@@ -149,7 +149,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
   let profile = defaults
   let setup = new SideSetup()
   const tips = el('tips')
-  const markers = tips.querySelectorAll('span')
+  const thumb = tips.querySelector('span')!
   const segment = tips.querySelector('line')!
   let watchdog = 0
   let next = 0
@@ -299,10 +299,8 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     if (tips.hidden) return status('Move your hand closer to the camera.')
     const x = (i: number) => (1 - hand[i].x) * 100 + '%'
     const y = (i: number) => hand[i].y * 100 + '%'
-    markers.forEach((marker, i) => {
-      marker.style.left = x(i === 0 ? 4 : 8)
-      marker.style.top = y(i === 0 ? 4 : 8)
-    })
+    thumb.style.left = x(4)
+    thumb.style.top = y(4)
     segment.setAttribute('x1', x(6))
     segment.setAttribute('y1', y(6))
     segment.setAttribute('x2', x(7))
