@@ -16,12 +16,11 @@ export function gestureDemo() {
     if (play && i < steps.length - 1) timer = window.setTimeout(() => show(i + 1, true), 3200)
   }
   let selected = false
-  function select(i: number, replay = false) {
+  function select(i: number) {
     selected = true
-    show(i, replay)
+    show(i)
   }
   steps.forEach((button, i) => (button.onclick = () => select(i)))
-  document.getElementById('replay-demo')!.onclick = () => select(0, true)
   return {
     open() {
       selected = false

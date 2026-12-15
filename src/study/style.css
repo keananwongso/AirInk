@@ -107,7 +107,6 @@ progress::-moz-progress-bar { background: var(--ink) }
 #poses button { flex: 1; border-radius: 30px; font-size: 14px; padding-block: 11px; font-weight: 600 }
 #poses button[aria-pressed="true"] { color: white; background: var(--ink) }
 #demo-hint { min-height: 4.4em; margin: 16px auto 4px; line-height: 1.45 }
-#replay-demo { padding: 6px; font-size: 14px }
 .demo-dot { transform: translateX(25px) }
 .demo-ink { stroke-dasharray: 1; stroke-dashoffset: 1 }
 #demo[data-pose="touch"] .demo-ink, #demo[data-pose="release"] .demo-ink { stroke-dashoffset: 0 }
