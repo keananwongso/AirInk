@@ -31,8 +31,8 @@
         Airink
       </a>
       <nav>
-        <button id="how">How it works</button>
-        <button id="privacy">Privacy</button>
+        <button id="how" aria-haspopup="dialog" aria-controls="info-dialog">How it works</button>
+        <button id="privacy" aria-haspopup="dialog" aria-controls="info-dialog">Privacy</button>
         <a class="board" href="/whiteboard">Whiteboard <span aria-hidden="true">↗</span></a>
       </nav>
       <button id="exit" hidden>Exit study ×</button>
@@ -191,7 +191,7 @@
           ></label>
           <p class="note">
             No video or sound. You’ll get a private deletion link.
-            <button class="inline" id="details">Data details</button>
+            <button class="inline" id="details" aria-haspopup="dialog" aria-controls="info-dialog">Data details</button>
           </p>
           <div class="actions">
             <button id="send" class="primary" disabled>Share selected</button

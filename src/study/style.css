@@ -38,7 +38,7 @@ h1:focus { outline: none }
 .intro-actions { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 31px 0 0 }
 #start { min-width: 145px }
 #watch { display: inline-flex; align-items: center; gap: 9px; font-weight: 540; min-height: 48px }
-#watch:hover, #film summary:hover { color: var(--accent) }
+#watch:hover { color: var(--accent) }
 .note { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 16px }
 .narrow { max-width: 605px }
 .narrow .lede { max-width: 485px; font-size: 18px }
