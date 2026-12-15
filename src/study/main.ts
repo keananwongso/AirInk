@@ -35,7 +35,7 @@ function info(title: string, text: string[]) {
 el('how').onclick = () =>
   info('How it works', [
     'Sit in front of a webcam and move one index finger. A blue dot follows your fingertip. Practice is just for you.',
-    'In six short tasks, you’ll point, draw lines and write numbers. You’ll see the same dot each time. No keys or pinching required.',
+    'Hold the blue dot on the moon to start each task. When the moon disappears, point or draw as directed. Ink appears during review.',
     'Review your paths afterwards. If you have a keyboard, you can add three tasks using Space to mark exactly when you meant to draw.',
   ])
 el('privacy').onclick = el('details').onclick = () =>
@@ -100,7 +100,7 @@ function begin(bonus: boolean) {
   })
 }
 
-const names = { point: 'Point', line: 'Line', digits: 'Write 12', sum: 'Find the mistake' }
+const names = { point: 'Point', line: 'Line', digits: 'Write 12', sum: 'Circle the 6' }
 function pathPreview(trial: Trial, i: number) {
   const item = document.createElement('div')
   item.className = 'path'

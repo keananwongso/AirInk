@@ -1,6 +1,16 @@
 import { startCamera, type Landmark } from '../camera.ts'
 import { HandMotion, measure, cameraPoint, distance, type Point } from '../motion.ts'
-import { Attempt, gain, plane, prompts, strength, targets, tasks, type Trial } from './protocol.ts'
+import {
+  Attempt,
+  gain,
+  plane,
+  plus,
+  prompts,
+  strength,
+  targets,
+  tasks,
+  type Trial,
+} from './protocol.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const video = document.querySelector('video')!
@@ -9,19 +19,40 @@ const dot = document.querySelector<SVGGElement>('#dot')!
 const signal = el('signal')
 const progress = el<HTMLProgressElement>('time')
 
-function symbols(start: Point, end?: Point, sum = false) {
-  const target = end
-    ? `<path transform="translate(${end.x} ${end.y})" d="M0 -55 L15 -17 L54 -16 L23 10 L33 50 L0 28 L-33 50 L-23 10 L-54 -16 L-15 -17 Z" fill="#ff4936"/>`
-    : ''
-  const equation = sum
-    ? '<g font-family="Source Serif, serif" font-size="100" text-anchor="middle" fill="#191917"><text x="257" y="282">2</text><text x="415" y="282">+</text><text x="535" y="282">3</text><text x="655" y="282">=</text><text x="775" y="282">6</text></g>'
-    : ''
+function moon(start: Point) {
   el('symbols').innerHTML = `<g transform="translate(${start.x} ${start.y})">
+    <text text-anchor="middle" y="-88" font-size="24" font-weight="600" fill="#74601a">Start here</text>
     <circle r="66" fill="#ffce18" opacity=".17"/>
     <path fill="#ffbf00" d="M23 -41 A47 47 0 1 0 46 13 A44 44 0 0 1 23 -41Z"/>
-    </g>${target}${equation}`
+    </g>`
+  ring.setAttribute('visibility', 'visible')
   ring.setAttribute('transform', `translate(${start.x} ${start.y}) rotate(-90)`)
   ring.style.strokeDashoffset = '1'
+}
+
+function gesture(attempt: Attempt) {
+  const { trial, circling } = attempt
+  const { end } = targets(trial)
+  const [title, hint] = circling
+    ? ['Circle the 6.', 'Trace one circle around the 6 with your fingertip.']
+    : prompts[trial.cue]
+  const draw = trial.cue === 'digits' || trial.cue === 'line' || circling
+  el('prompt').textContent = title
+  el('hint').textContent = trial.bonus
+    ? hint + (draw ? ' Hold Space while drawing.' : ' Leave Space released.')
+    : hint
+  ring.setAttribute('visibility', 'hidden')
+  const symbols = el('symbols')
+  symbols.replaceChildren()
+  if (end) {
+    symbols.innerHTML = `<path transform="translate(${end.x} ${end.y})" d="M0 -55 L15 -17 L54 -16 L23 10 L33 50 L0 28 L-33 50 L-23 10 L-54 -16 L-15 -17 Z" fill="#ff4936"/>`
+  } else if (trial.cue === 'sum') {
+    symbols.innerHTML = `<g font-family="Source Serif, serif" font-size="100" text-anchor="middle" fill="#191917">
+      <circle cx="${circling ? 775 : plus.x}" cy="${plus.y}" r="74" fill="#ffe590"/>
+      <text x="257" y="282">2</text><text x="${plus.x}" y="282">+</text>
+      <text x="535" y="282">3</text><text x="655" y="282">=</text><text x="775" y="282">6</text>
+    </g>`
+  }
 }
 
 export function runSession(bonus: boolean, finish: (results: Trial[], error?: string) => void) {
@@ -75,23 +106,17 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     el('step').textContent = task
       ? (bonus ? 'Space round' : 'Gesture') + ' ' + (index + 1) + ' of ' + queue.length
       : 'Practice'
-    el('count').textContent = task ? attempt!.duration / 1000 + ' sec' : '1 of 2'
-    el('prompt').textContent = task ? prompts[task.cue][0] : 'Find your dot.'
-    el('hint').textContent = task
-      ? prompts[task.cue][1] + (bonus ? ' Hold Space only while drawing.' : '')
-      : 'Rest your elbow. Move your fingertip a little to bring the blue dot to each moon.'
+    el('count').textContent = task ? 'Get ready' : '1 of 2'
+    el('prompt').textContent = 'Move to the moon.'
+    el('hint').textContent =
+      'Use your fingertip to hold the blue dot on the moon until the ring fills.'
     el('skip').textContent = task ? 'Skip task' : 'Skip practice'
     el('retry').hidden = !task
     el('skip').hidden = false
     el('recenter').hidden = false
-    if (task) {
-      const { start, end } = targets(task)
-      symbols(start, end, task.cue === 'sum')
-    } else {
-      practice = 0
-      symbols(practiceTargets[0])
-    }
-    if (ready) status('Move to the moon and hold still.')
+    practice = 0
+    moon(task ? targets(task).start : practiceTargets[0])
+    if (ready) status('The moon is your starting point.')
   }
   function advance() {
     if (++index >= queue.length) stop()
@@ -101,7 +126,11 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     if (attempt) results.push(attempt.trial)
     progress.value = 1
     el('count').textContent = 'Done'
-    status('Done. Relax your hand.')
+    ring.setAttribute('visibility', 'hidden')
+    el('symbols').replaceChildren()
+    el('prompt').textContent = 'Done.'
+    el('hint').textContent = 'Relax your hand.'
+    status(index === queue.length - 1 ? 'Opening your review…' : 'Next gesture coming up…')
     for (const id of ['retry', 'skip', 'recenter']) el(id).hidden = true
     next = window.setTimeout(advance, 950)
   }
@@ -111,7 +140,11 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
     motion.reset()
     attempt?.lost()
     last = -1
-    status('Show one hand to continue. The timer is paused.')
+    status(
+      attempt?.running
+        ? 'Show your hand to resume the timer.'
+        : 'Raise one index finger in view of the camera.',
+    )
   }
   const practiceTargets = [
     { x: 340, y: 300 },
@@ -148,16 +181,18 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
         if (++practice === 2) return done()
         hold = 0
         el('count').textContent = '2 of 2'
-        symbols(practiceTargets[practice])
+        moon(practiceTargets[practice])
       }
       return
     }
+    const { running, circling } = attempt
     attempt.track(t, point, sample, hand, aspect)
     ring.style.strokeDashoffset = String(1 - Math.min(1, attempt.dwell / 900))
     if (!attempt.running) {
-      status(attempt.dwell ? 'Hold still…' : 'Move to the yellow moon and wait for “Go”.')
+      status(attempt.dwell ? 'Hold still…' : 'The timer starts when the moon disappears.')
       return
     }
+    if (!running || circling !== attempt.circling) gesture(attempt)
     const { trial, elapsed, duration } = attempt
     if (
       t - attempt.started! > 60000 ||
@@ -169,7 +204,7 @@ export function runSession(bonus: boolean, finish: (results: Trial[], error?: st
       return
     }
     const keyStatus = trial.keys?.at(-1)?.[1] ? 'Space held' : 'Space released'
-    status('Go · ' + prompts[trial.cue][0] + (bonus ? ' · ' + keyStatus : ''))
+    status(bonus ? keyStatus : 'You’ll see your path at the end.')
     progress.value = elapsed / duration
     el('count').textContent = Math.ceil((duration - elapsed) / 1000) + ' sec'
     if (attempt.complete) done()

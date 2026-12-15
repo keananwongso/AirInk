@@ -192,3 +192,18 @@ test('allow a partial study, keep only consent and trials, retry safely and dele
   assert.equal(await request({ receipt }, 'DELETE'), 204)
   assert.equal(records.size, 0)
 })
+
+test('the equation advances from pointing at plus to circling six only after reaching plus', () => {
+  const task = tasks().at(-1)
+  const a = new Attempt(task, 5)
+  for (let t = 0; t < 1000; t += 50) sample(a, t)
+  assert.equal(a.running, true)
+  assert.equal(a.circling, false)
+  sample(a, 1000, { x: 775, y: 250 })
+  assert.equal(a.circling, false)
+  assert.equal(warning(a.trial), 'Missed the plus sign')
+  sample(a, 1050, { x: 410, y: 240 })
+  sample(a, 1100, { x: 775, y: 250 })
+  assert.equal(a.circling, true)
+  assert.equal(warning(a.trial), '')
+})

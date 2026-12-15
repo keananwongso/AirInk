@@ -6,20 +6,13 @@ export const plane = { width: 1000, height: 500 }
 export const gain = 4
 export const strength = 0.75
 export const prompts = {
-  point: [
-    'Point to the star.',
-    'Show someone where the star is. Imagine your finger is a pointer.',
-  ],
-  line: [
-    'Draw a line to the star.',
-    'Imagine your finger is a marker. Draw one line from the moon.',
-  ],
-  digits: [
-    'Write 12 in the air.',
-    'Write the two digits side by side, as you would on a whiteboard.',
-  ],
-  sum: ['Find the mistake.', 'Point to the plus sign, then draw a circle around the wrong answer.'],
+  point: ['Point to the star.', 'Show someone where the star is with your finger.'],
+  line: ['Draw a line to the star.', 'Imagine your finger is a pen. Make one straight stroke.'],
+  digits: ['Write 12 in the air.', 'Write the 1 and the 2 side by side with your fingertip.'],
+  sum: ['Point to the plus sign.', 'Move the blue dot onto the highlighted +.'],
 }
+export const plus = { x: 415, y: 250 }
+export const onPlus = (point: Point) => distance(point, plus) <= 75
 export type Cue = keyof typeof prompts
 export type Route = 'across' | 'diagonal' | 'free'
 export type Task = { cue: Cue; route: Route; reverse: boolean; bonus: boolean }
@@ -61,6 +54,7 @@ export function warning(trial: Trial) {
   const { end } = targets(trial)
   if (end && !frames.some((f) => distance(f, end) <= 120)) return 'Missed the star'
   if (!end && !frames.some((f) => distance(f, frames[0]) >= 45)) return 'Very little movement'
+  if (cue === 'sum' && !frames.some(onPlus)) return 'Missed the plus sign'
   if (keys && cue !== 'point' && !keys.length) return 'No Space press'
   if (keys && cue === 'point' && keys.length) return 'Space while pointing'
   if (frames.filter((f) => f.gap).length > 4) return 'Tracking interrupted'
@@ -76,6 +70,7 @@ export class Attempt {
   started?: number
   origin?: Point
   interrupted = true
+  circling = false
   constructor(task: Task, order: number) {
     this.duration = task.route === 'free' ? 7000 : 5000
     this.trial = { ...task, order, frames: [], keys: task.bonus ? [] : null }
@@ -113,6 +108,7 @@ export class Attempt {
     const ms = Math.round(t - this.started!)
     // Bound storage on high refresh-rate cameras. Preserve the first frame after a gap.
     if (frames.length && !gap && ms - frames.at(-1)!.ms < 25 && !this.complete) return
+    if (this.trial.cue === 'sum' && onPlus(point)) this.circling = true
     frames.push({
       ms,
       gap: !frames.length || gap,
