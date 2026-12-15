@@ -44,12 +44,36 @@ body {
   background: radial-gradient(ellipse, white 35%, #ffffffef 48%, transparent 72%);
   z-index: -1;
 }
-#empty svg {
-  width: min(54%, 32vh, 255px);
+#empty .board-art {
+  width: min(67%, 37vh, 300px);
   overflow: visible;
 }
-#empty p {
+#startAir {
+  margin: 24px auto 18px;
+  padding: 0 24px;
+  height: 50px;
   font-size: 16px;
+  pointer-events: auto;
+}
+#camera[aria-pressed='false'],
+#startAir {
+  background: var(--accent);
+}
+#camera[aria-pressed='true'],
+#camera:hover,
+#startAir:hover {
+  background: var(--ink);
+}
+#camera[aria-pressed='true']::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #ff645a;
+  border-radius: 2px;
+}
+#camera[aria-pressed='true'] svg { display: none }
+#empty p {
+  font-size: 15px;
   text-wrap: balance;
   letter-spacing: -.01em;
 }
@@ -586,18 +610,21 @@ video {
   }
   .title .wordmark span,
   #export span,
-  .primary span,
   #level {
     display: none;
   }
-  .primary,
   #export {
     width: 42px;
     height: 43px;
     padding: 0;
   }
+  #camera {
+    padding: 0 13px;
+    gap: 6px;
+    font-size: 13px;
+  }
   #name {
-    max-width: 112px;
+    max-width: min(112px, 100vw - 257px);
   }
   .title {
     padding: 0 5px;
@@ -606,6 +633,7 @@ video {
   .wordmark img {
     width: 29px;
   }
+  #empty h1 { font-size: clamp(30px, 8.8vw, 39px); margin-top: 12px }
   #empty p {
     font-size: 14px;
   }

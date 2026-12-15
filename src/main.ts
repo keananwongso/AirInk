@@ -421,6 +421,10 @@ const air = airDraw(
   },
   notify,
 )
+el('startAir').onclick = () => {
+  el('camera').click()
+  el('camera').focus({ preventScroll: true })
+}
 el('camera').addEventListener('click', () => {
   if (['select', 'hand', 'text'].includes(tool)) choose('pen')
 })

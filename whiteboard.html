@@ -15,7 +15,7 @@
       tabindex="0"
     ></canvas>
     <div id="empty" hidden>
-      <svg viewBox="0 0 300 164" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="board-art" viewBox="0 0 360 172" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
         <g transform="rotate(12 158 87)">
           <rect x="96" y="30" width="132" height="100" rx="10" fill="#ffcd19" />
         </g>
@@ -27,12 +27,21 @@
         </g>
         <path d="M46 54 31 46 M60 39 51 20 M78 24 77 14" stroke="#191917" stroke-width="4" />
         <path pathLength="1" class="flourish" d="M18 146 C39 105 126 85 91 114 C36 160 75 158 142 124 C201 94 169 156 221 120 C261 93 264 40 237 66 C211 91 234 138 278 86" stroke="#191917" stroke-width="5.5" />
+        <g transform="translate(290 78) rotate(-39)" stroke="#191917" stroke-width="2.6">
+          <path fill="#ffe7cd" d="M-18 77Q-18 68 -30 53L-38 40C-43 30 -36 26 -29 32L-19 42V8C-19 -4 -6 -4 -6 8V28Q2 24 6 32Q15 30 18 38Q28 36 29 45C33 62 20 70 20 80Z"/>
+          <path d="M-6 28V39M6 32V43M18 38V48" stroke-width="2.2"/>
+          <rect x="-23" y="75" width="48" height="21" rx="6" fill="#3061ff"/>
+          <path d="M-15 82H15" stroke="white" stroke-width="2"/>
+        </g>
         <g class="ink-tip" transform="translate(278 86)">
           <circle r="14" fill="#00c7ff" opacity=".22" />
           <circle r="8" fill="#009fdd" stroke="white" stroke-width="2.5" />
         </g>
       </svg>
-      <h1>Make your mark.</h1>
+      <h1>Draw with your hand.</h1>
+      <button id="startAir" class="primary" aria-controls="air">
+        <b data-lucide="video"></b> Start Air draw
+      </button>
       <p>
         <span class="shortcut"><kbd class="mod">⌘</kbd> <kbd>V</kbd> to paste, </span>drop an image or
         <button id="browse">browse files</button>
@@ -53,7 +62,7 @@
         <button class="bar" id="export" popovertarget="sharing" title="Export board">
           <b data-lucide="download"></b><span>Export</span>
         </button>
-        <button aria-label="Air draw" id="camera" class="primary" aria-pressed="false">
+        <button aria-label="Air draw" id="camera" aria-controls="air" class="primary" aria-pressed="false">
           <b data-lucide="video"></b><span>Air draw</span>
         </button>
       </div>
